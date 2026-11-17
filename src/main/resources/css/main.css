@@ -1,0 +1,447 @@
+/* =========================================
+   MAIN VIEW
+   Fonts (loaded by the controllers, files in /fonts):
+     "Work Sans" Regular/Bold  -> interface text
+     "Fraunces"  Regular       -> brand name, titles
+   Palette:
+     page background  #F6F3EC      lines      #E4E0D4
+     dark green       #183D35      accent     #D9954A
+     text muted       #6F746D
+   ========================================= */
+
+.main-root {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 16px;
+    -fx-background-color: #F6F3EC;
+}
+
+
+/* =========================================
+   1. TOP BAR
+   ========================================= */
+
+.topbar {
+    -fx-background-color: #F6F3EC;
+    -fx-border-color: transparent transparent #E4E0D4 transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 0 40px;
+    -fx-pref-height: 85px;
+    -fx-min-height: 85px;
+    -fx-max-height: 85px;
+}
+
+/* Brand */
+
+.brand-logo {
+    -fx-min-width: 40px;
+    -fx-pref-width: 40px;
+    -fx-max-width: 40px;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
+    -fx-alignment: center;
+    -fx-border-color: #183D35;
+    -fx-border-width: 1px;
+    -fx-border-radius: 20px;
+    -fx-background-radius: 20px;
+    -fx-text-fill: #183D35;
+    -fx-font-size: 18px;
+}
+
+.brand-name {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 16.5px;
+    -fx-text-fill: #1F4239;
+}
+
+.brand-tagline {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-text-fill: #6F7B75;
+}
+
+
+/* Navigation */
+
+.nav-button,
+.nav-button:focused,
+.nav-button:pressed {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 0 1px;
+    -fx-pref-height: 70px;
+    -fx-min-height: 70px;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 16px;
+    -fx-text-fill: #3A4741;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2px 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-text-fill: #183D35;
+}
+
+.nav-button.active,
+.nav-button.active:focused,
+.nav-button.active:hover {
+    -fx-text-fill: #183D35;
+    -fx-border-color: transparent transparent #D9954A transparent;
+}
+
+
+/* User block */
+
+.user-name {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F2B27;
+}
+
+.user-role {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-text-fill: #6F746D;
+}
+
+.logout-link,
+.logout-link:visited,
+.logout-link:focused {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-text-fill: #6F746D;
+    -fx-underline: false;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.logout-link:hover {
+    -fx-text-fill: #183D35;
+}
+
+.user-avatar {
+    -fx-min-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-max-width: 36px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-alignment: center;
+    -fx-background-color: #DCE6DF;
+    -fx-background-radius: 18px;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F4239;
+}
+
+
+/* =========================================
+   2. PAGE AREA + SCROLLING
+   ========================================= */
+
+.main-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+
+.main-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.main-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10px;
+}
+
+.main-scroll .scroll-bar .track,
+.main-scroll .scroll-bar .increment-button,
+.main-scroll .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.main-scroll .scroll-bar .increment-arrow,
+.main-scroll .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: " ";
+}
+
+.main-scroll .scroll-bar .thumb {
+    -fx-background-color: #D6D2C5;
+    -fx-background-radius: 5px;
+}
+
+.content-holder {
+    -fx-padding: 40px 40px 60px 40px;
+}
+
+.content-area {
+    -fx-background-color: transparent;
+}
+
+
+/* =========================================
+   3. FOOTER
+   ========================================= */
+
+.app-footer {
+    -fx-border-color: #E4E0D4 transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-padding: 0 40px;
+    -fx-pref-height: 58px;
+    -fx-min-height: 58px;
+}
+
+.footer-text {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 16px;
+    -fx-text-fill: #7C867F;
+}
+
+
+/* =========================================
+   ADMINISTRATION PAGE
+   ========================================= */
+
+.admin-page {
+    -fx-background-color: transparent;
+    -fx-font-family: "Work Sans";
+}
+
+.admin-page .eyebrow {
+    -fx-font-size: 11px;
+    -fx-text-fill: #987246;
+}
+
+.admin-page .welcome-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 32px;
+    -fx-text-fill: #183D35;
+}
+
+.admin-page .welcome-description {
+    -fx-font-size: 14px;
+    -fx-text-fill: #69766E;
+}
+
+.admin-page .users-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E4E0D4;
+    -fx-border-radius: 10px;
+    -fx-padding: 22px;
+}
+
+.admin-page .section-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 20px;
+    -fx-text-fill: #183D35;
+}
+
+.admin-page .user-count {
+    -fx-font-size: 12px;
+    -fx-text-fill: #6F746D;
+}
+
+.admin-page .primary-button {
+    -fx-background-color: #183D35;
+    -fx-text-fill: white;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-padding: 11px 18px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.admin-page .primary-button:hover {
+    -fx-background-color: #28594D;
+}
+
+/* Table */
+
+.admin-page .table-view {
+    -fx-background-color: white;
+    -fx-border-color: #E4E0D4;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+}
+
+.admin-page .table-view .column-header-background,
+.admin-page .table-view .column-header {
+    -fx-background-color: #F6F3EC;
+}
+
+.admin-page .table-view .column-header {
+    -fx-border-color: transparent #E4E0D4 #E4E0D4 transparent;
+    -fx-size: 42px;
+}
+
+.admin-page .table-view .column-header .label {
+    -fx-text-fill: #183D35;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.admin-page .table-cell {
+    -fx-text-fill: #3A4741;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-padding: 12px;
+}
+
+.admin-page .table-row-cell {
+    -fx-background-color: white;
+}
+
+.admin-page .table-row-cell:odd {
+    -fx-background-color: #FCFBF8;
+}
+
+.admin-page .table-row-cell:selected {
+    -fx-background-color: #DCE6DF;
+}
+
+.admin-page .table-row-cell:selected .table-cell {
+    -fx-text-fill: #183D35;
+}
+
+
+/* =========================================
+   ADD USER DIALOG
+   ========================================= */
+
+.add-user-dialog {
+    -fx-background-color: #F6F3EC;
+    -fx-font-family: "Work Sans";
+}
+
+.add-user-dialog .dialog-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 26px;
+    -fx-text-fill: #183D35;
+}
+
+.add-user-dialog .dialog-description {
+    -fx-font-size: 13px;
+    -fx-text-fill: #69766E;
+}
+
+.add-user-dialog .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #3A4741;
+}
+
+.add-user-dialog .text-field,
+.add-user-dialog .password-field,
+.add-user-dialog .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #E4E0D4;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 10px;
+    -fx-font-size: 13px;
+}
+
+.add-user-dialog .secondary-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #183D35;
+    -fx-border-color: #C8CEC5;
+    -fx-border-radius: 5px;
+    -fx-padding: 11px 18px;
+    -fx-cursor: hand;
+}
+
+.add-user-dialog .form-message {
+    -fx-font-size: 12px;
+    -fx-text-fill: #B04444;
+}
+
+/* Create Account Button */
+.add-user-dialog .primary-button {
+    -fx-background-color: #183D35;
+    -fx-text-fill: white;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-padding: 11px 18px;
+    -fx-background-radius: 5px;
+    -fx-border-color: transparent;
+    -fx-cursor: hand;
+}
+
+.add-user-dialog .primary-button:hover {
+    -fx-background-color: #28594D;
+}
+
+.add-user-dialog .primary-button:pressed {
+    -fx-background-color: #102D27;
+}
+
+/* =========================================
+   USER STATUS ACTION BUTTONS
+   ========================================= */
+
+.admin-page .deactivate-button {
+    -fx-background-color: #F8E8E5;
+    -fx-text-fill: #A94438;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 11px;
+    -fx-padding: 8px 12px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.admin-page .deactivate-button:hover {
+    -fx-background-color: #F0D5D0;
+}
+
+.admin-page .activate-button {
+    -fx-background-color: #DCE6DF;
+    -fx-text-fill: #183D35;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 11px;
+    -fx-padding: 8px 12px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.admin-page .activate-button:hover {
+    -fx-background-color: #C8D9CE;
+}
+
+.admin-page .edit-button {
+    -fx-background-color: #E8E4D8;
+    -fx-text-fill: #252E3A;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 11px;
+    -fx-padding: 8px 12px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.admin-page .edit-button:hover {
+    -fx-background-color: #DAD5C7;
+}
+
+.admin-page .reset-button {
+    -fx-background-color: #E8E4D8;
+    -fx-text-fill: #8A6335;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 11px;
+    -fx-padding: 8px 12px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.admin-page .reset-button:hover {
+    -fx-background-color: #DDD4C1;
+}

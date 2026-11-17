@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.ensam.gestioncentre.controller.AdminManagementController"
+      spacing="25"
+      styleClass="admin-page">
+
+    <!-- Page header -->
+    <VBox spacing="8">
+        <Label text="ADMINISTRATION"
+               styleClass="eyebrow"/>
+
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="5">
+                <Label text="Gestion des utilisateurs"
+                       styleClass="welcome-title"/>
+
+                <Label text="Gérez les comptes et les accès à votre centre."
+                       styleClass="welcome-description"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="+ Ajouter un utilisateur"
+                    fx:id="addUserButton"
+                    onAction="#handleAddUser"
+                    styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+
+    <!-- Users table -->
+    <VBox spacing="15" styleClass="users-card">
+
+        <HBox alignment="CENTER_LEFT">
+            <Label text="Utilisateurs"
+                   styleClass="section-title"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="userCountLabel"
+                   text="0 utilisateur"
+                   styleClass="user-count"/>
+        </HBox>
+
+        <TableView fx:id="usersTable"
+                   VBox.vgrow="ALWAYS"
+                   prefHeight="450">
+
+            <columns>
+                <TableColumn fx:id="nameColumn"
+                             text="Nom complet"
+                             prefWidth="180"/>
+
+                <TableColumn fx:id="loginColumn"
+                             text="Identifiant"
+                             prefWidth="150"/>
+
+                <TableColumn fx:id="emailColumn"
+                             text="Email"
+                             prefWidth="220"/>
+
+                <TableColumn fx:id="roleColumn"
+                             text="Rôle"
+                             prefWidth="130"/>
+
+                <TableColumn fx:id="statusColumn"
+                             text="Statut"
+                             prefWidth="110"/>
+
+                <TableColumn fx:id="actionsColumn"
+                             text="Actions"
+                             prefWidth="150"/>
+            </columns>
+
+            <placeholder>
+                <Label text="Aucun utilisateur pour le moment."/>
+            </placeholder>
+
+        </TableView>
+    </VBox>
+
+</VBox>

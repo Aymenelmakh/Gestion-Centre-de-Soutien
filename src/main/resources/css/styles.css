@@ -1,0 +1,121 @@
+
+/* GLOBAL */
+.main-root {
+    -fx-background-color: #F5F3EC;
+    -fx-font-family: "Work Sans";
+}
+
+/* HEADER */
+.main-header {
+    -fx-background-color: #F5F3EC;
+    -fx-padding: 20 55 0 55;
+}
+
+/* TOPBAR */
+.topbar {
+    -fx-padding: 0 0 20 0;
+}
+
+.brand-icon {
+    -fx-font-size: 35px;
+    -fx-text-fill: #D99A54;
+}
+
+.app-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 24px;
+    -fx-text-fill: #183D35;
+}
+
+.app-subtitle {
+    -fx-font-size: 9px;
+    -fx-text-fill: #77837A;
+    -fx-letter-spacing: 1.5px;
+}
+
+/* USER PROFILE */
+.user-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #252E3A;
+}
+
+.user-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: #77837A;
+}
+
+.logout-button {
+    -fx-background-color: transparent;
+    -fx-border-color: #D7D9CF;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-text-fill: #183D35;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.logout-button:hover {
+    -fx-background-color: #DDE8DF;
+}
+
+/* NAVIGATION */
+.navigation {
+    -fx-border-color: #D7D9CF;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 0 0;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #69766E;
+    -fx-font-size: 13px;
+    -fx-padding: 14 3 14 3;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-text-fill: #183D35;
+}
+
+.nav-button.active {
+    -fx-text-fill: #183D35;
+    -fx-border-color: transparent transparent #D99A54 transparent;
+}
+
+/* MAIN CONTENT */
+.content-area {
+    -fx-padding: 45 55 45 55;
+}
+
+.eyebrow {
+    -fx-font-size: 11px;
+    -fx-text-fill: #987246;
+    -fx-letter-spacing: 2px;
+}
+
+.welcome-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 42px;
+    -fx-text-fill: #183D35;
+}
+
+.welcome-description {
+    -fx-font-size: 14px;
+    -fx-text-fill: #69766E;
+}
+
+/* FOOTER */
+.app-footer {
+    -fx-padding: 18 55 18 55;
+    -fx-border-color: #D7D9CF;
+    -fx-border-width: 1 0 0 0;
+}
+
+.footer-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: #829087;
+}

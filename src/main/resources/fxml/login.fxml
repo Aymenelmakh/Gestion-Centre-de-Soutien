@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+
+<GridPane xmlns="http://javafx.com/javafx/21"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="ma.ensam.gestioncentre.controller.LoginController"
+          stylesheets="@../css/login.css"
+          prefWidth="1400"
+          prefHeight="900"
+          minWidth="1000"
+          minHeight="650"
+          styleClass="root">
+
+    <columnConstraints>
+        <ColumnConstraints percentWidth="46" hgrow="ALWAYS"/>
+        <ColumnConstraints percentWidth="54" hgrow="ALWAYS"/>
+    </columnConstraints>
+
+    <rowConstraints>
+        <RowConstraints vgrow="ALWAYS" fillHeight="true"/>
+    </rowConstraints>
+
+
+    <!-- ============ LEFT PANEL : photo + decorations + green tint + text ============ -->
+
+    <StackPane GridPane.columnIndex="0"
+               GridPane.rowIndex="0"
+               minWidth="0"
+               styleClass="left-panel">
+
+        <!-- Photo (CSS background, scales with the panel) -->
+        <Region styleClass="photo-layer"/>
+
+        <!-- Gold decorations (pencil, star, open book), semi-transparent -->
+        <Region styleClass="decorations-layer" mouseTransparent="true"/>
+
+        <!-- Green gradient tint -->
+        <Region styleClass="photo-overlay" mouseTransparent="true"/>
+
+        <!-- Text -->
+        <VBox styleClass="left-content">
+
+            <VBox spacing="12">
+                <Label text="U  N  E     M  A  I  S  O  N     P  O  U  R     A  P  P  R  E  N  D  R  E" styleClass="brand-kicker"/>
+
+                <TextFlow>
+                    <Text text="Centre de Soutien" styleClass="brand-name"/>
+                    <Text text="." styleClass="brand-dot"/>
+                </TextFlow>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <VBox spacing="24">
+                <Label text="« Chaque progrès commence par une rencontre. »"
+                       wrapText="true"
+                       styleClass="brand-quote"/>
+
+                <Label text="L  ’  A  T  E  L  I  E  R     D  E     L  ’  A  P  P  R  E  N  T  I  S  S  A  G  E     ·     M  A  R  O  C" styleClass="brand-caption"/>
+            </VBox>
+
+        </VBox>
+
+    </StackPane>
+
+
+    <!-- ============ RIGHT PANEL : login form ============ -->
+
+    <VBox GridPane.columnIndex="1"
+          GridPane.rowIndex="0"
+          alignment="CENTER"
+          minWidth="0"
+          styleClass="right-panel">
+
+        <VBox maxWidth="490"
+              prefWidth="490"
+              spacing="16"
+              styleClass="login-card">
+
+            <!-- Heading -->
+            <VBox spacing="14">
+                <VBox.margin>
+                    <Insets bottom="34"/>
+                </VBox.margin>
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox.margin>
+                        <Insets bottom="22"/>
+                    </VBox.margin>
+                    <Region styleClass="eyebrow-line"/>
+                    <Label text="E  S  P  A  C  E     D  E     D  É  M  O  N  S  T  R  A  T  I  O  N" styleClass="eyebrow"/>
+                </HBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <VBox.margin>
+                        <Insets bottom="5"/>
+                    </VBox.margin>
+                    <Label text="Bienvenue !" styleClass="welcome-title"/>
+                    <ImageView fitHeight="32" preserveRatio="true" smooth="true">
+                        <image>
+                            <Image url="@../images/wave.png"/>
+                        </image>
+                    </ImageView>
+                </HBox>
+
+                <Label text="Un lieu pour suivre les élèves, accompagner les équipes et donner de l’élan à chaque apprentissage."
+                       wrapText="true"
+                       styleClass="welcome-description"/>
+            </VBox>
+
+
+            <!-- Identifier -->
+            <VBox spacing="5">
+                <TextField fx:id="identifierField"
+                           promptText="Identifiant ou Email"
+                           maxWidth="Infinity"
+                           styleClass="login-input"/>
+
+                <Label fx:id="identifierError"
+                       styleClass="validation-error"
+                       managed="false"
+                       visible="false"
+                       wrapText="true"/>
+            </VBox>
+
+
+            <!-- Password : lock icon + field + show/hide toggle -->
+            <!-- Password -->
+            <VBox spacing="5">
+
+                <HBox fx:id="passwordBox"
+                      alignment="CENTER_LEFT"
+                      spacing="10"
+                      styleClass="input-box">
+
+                    <Region styleClass="icon-lock"/>
+
+                    <PasswordField fx:id="passwordField"
+                                   promptText="Mot de passe"
+                                   HBox.hgrow="ALWAYS"/>
+
+                    <TextField fx:id="passwordVisibleField"
+                               promptText="Mot de passe"
+                               visible="false"
+                               managed="false"
+                               HBox.hgrow="ALWAYS"/>
+
+                    <ToggleButton fx:id="togglePasswordButton"
+                                  onAction="#handleTogglePassword"
+                                  focusTraversable="false"
+                                  styleClass="icon-toggle">
+                        <graphic>
+                            <Region styleClass="icon-eye"/>
+                        </graphic>
+                    </ToggleButton>
+
+                </HBox>
+
+                <Label fx:id="passwordError"
+                       styleClass="validation-error"
+                       managed="false"
+                       visible="false"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- Remember me / Forgot password -->
+            <HBox alignment="CENTER_LEFT" spacing="5">
+
+                <CheckBox fx:id="rememberCheckBox"
+                          text="Se souvenir de moi"
+                          styleClass="remember-checkbox"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Hyperlink text="Mot de passe oublié ?"
+                           onAction="#handleForgotPassword"
+                           styleClass="forgot-link"/>
+
+            </HBox>
+
+
+            <!-- Login button -->
+            <Button fx:id="loginButton"
+                    text="→  Se connecter"
+                    maxWidth="Infinity"
+                    defaultButton="true"
+                    onAction="#handleLogin"
+                    styleClass="login-button">
+                <VBox.margin>
+                    <Insets bottom="4"/>
+                </VBox.margin>
+            </Button>
+
+
+            <!-- Separator -->
+            <HBox alignment="CENTER" spacing="14">
+                <Separator HBox.hgrow="ALWAYS"/>
+                <Label text="ou" styleClass="separator-text"/>
+                <Separator HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+
+            <!-- Google button -->
+            <Button text="Continuer avec Google"
+                    maxWidth="Infinity"
+                    onAction="#handleGoogleLogin"
+                    styleClass="google-button">
+                <graphic>
+                    <Label text="G" styleClass="google-g"/>
+                </graphic>
+                <VBox.margin>
+                    <Insets top="4" bottom="8"/>
+                </VBox.margin>
+            </Button>
+
+
+            <!-- Demo note -->
+            <Label text="Prototype de démonstration : aucun compte ni mot de passe requis."
+                   wrapText="true"
+                   styleClass="demo-note"/>
+
+            <!-- Footer -->
+            <VBox spacing="19">
+                <VBox.margin>
+                    <Insets top="48"/>
+                </VBox.margin>
+
+                <Separator styleClass="footer-separator"/>
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Conçu pour faire grandir les possibles." styleClass="footer-text"/>
+                    <Label text="✳" styleClass="footer-star"/>
+                </HBox>
+            </VBox>
+
+        </VBox>
+
+    </VBox>
+
+</GridPane>
