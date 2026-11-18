@@ -1,0 +1,51 @@
+.setup-card {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 32;
+    -fx-background-radius: 12;
+    -fx-border-color: #E3E2DA;
+    -fx-border-radius: 12;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #252E3A;
+}
+
+.form-field {
+    -fx-background-color: #F8F8F5;
+    -fx-border-color: #D7D9CF;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 11;
+    -fx-font-size: 13px;
+}
+
+.form-field:focused {
+    -fx-border-color: #183D35;
+}
+
+.primary-button {
+    -fx-background-color: #183D35;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 13;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: #28594D;
+}
+
+.error-label {
+    -fx-text-fill: #B54747;
+    -fx-font-size: 12px;
+}
+
+.setup-note {
+    -fx-text-fill: #829087;
+    -fx-font-size: 10px;
+    -fx-text-alignment: center;
+}

@@ -1,0 +1,60 @@
+/* Dialog container */
+.custom-dialog {
+    -fx-background-color: #FBFAF7;
+    -fx-border-color: #E2E3DB;
+    -fx-border-width: 1px;
+}
+
+/* Remove default dialog header */
+.custom-dialog > .header-panel {
+    -fx-background-color: #FBFAF7;
+}
+
+/* Content */
+.dialog-content {
+    -fx-background-color: #FBFAF7;
+}
+
+/* Information icon */
+.dialog-icon {
+    -fx-background-color: #DDE8DF;
+    -fx-text-fill: #183D35;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-min-width: 42px;
+    -fx-min-height: 42px;
+    -fx-background-radius: 50%;
+}
+
+/* Title */
+.dialog-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 22px;
+    -fx-text-fill: #183D35;
+}
+
+/* Message */
+.dialog-message {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-text-fill: #6B6E66;
+    -fx-text-alignment: center;
+}
+
+/* Button */
+.dialog-button {
+    -fx-background-color: #183D35;
+    -fx-text-fill: white;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7px;
+    -fx-padding: 9px 24px;
+    -fx-cursor: hand;
+}
+
+.dialog-button:hover {
+    -fx-background-color: #245448;
+}

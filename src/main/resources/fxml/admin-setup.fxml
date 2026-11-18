@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.ensam.gestioncentre.controller.AdminSetupController"
+      stylesheets="@../css/admin-setup.css"
+      alignment="CENTER"
+      spacing="20"
+      styleClass="main-root">
+
+    <VBox alignment="CENTER" spacing="8">
+        <Label text="✳" styleClass="brand-icon"/>
+        <Label text="Centre de Soutien" styleClass="app-title"/>
+        <Label text="INITIAL CONFIGURATION" styleClass="app-subtitle"/>
+    </VBox>
+
+    <VBox spacing="18"
+          maxWidth="460"
+          styleClass="setup-card">
+
+        <VBox spacing="6">
+            <Label text="Bienvenue !" styleClass="welcome-title"/>
+            <Label text="Configurez le compte administrateur de votre centre."
+                   styleClass="welcome-description"
+                   wrapText="true"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Nom complet" styleClass="field-label"/>
+            <TextField fx:id="nameField"
+                       promptText="Votre nom complet"
+                       styleClass="form-field"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Adresse email" styleClass="field-label"/>
+            <TextField fx:id="emailField"
+                       promptText="exemple@email.com"
+                       styleClass="form-field"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Nom d'utilisateur" styleClass="field-label"/>
+            <TextField fx:id="loginField"
+                       promptText="Choisissez un identifiant"
+                       styleClass="form-field"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Mot de passe" styleClass="field-label"/>
+            <PasswordField fx:id="passwordField"
+                           promptText="Minimum 8 caractères"
+                           styleClass="form-field"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Confirmer le mot de passe" styleClass="field-label"/>
+            <PasswordField fx:id="confirmPasswordField"
+                           promptText="Confirmez votre mot de passe"
+                           styleClass="form-field"/>
+        </VBox>
+
+        <Label fx:id="errorLabel"
+               text=""
+               wrapText="true"
+               styleClass="error-label"/>
+
+        <Button text="Créer le compte administrateur"
+                fx:id="createAdminButton"
+                onAction="#handleCreateAdmin"
+                maxWidth="Infinity"
+                styleClass="primary-button"/>
+
+        <Label text="Cette configuration est uniquement disponible lors du premier démarrage."
+               wrapText="true"
+               styleClass="setup-note"/>
+    </VBox>
+
+    <Label text="Centre de Soutien · Un espace pour apprendre et grandir."
+           styleClass="footer-text"/>
+
+</VBox>

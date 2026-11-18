@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.ensam.gestioncentre.controller.EditUserController"
+      spacing="18"
+      prefWidth="480"
+      styleClass="add-user-dialog">
+
+    <VBox spacing="6">
+        <Label text="MODIFICATION DU COMPTE"
+               styleClass="eyebrow"/>
+
+        <Label text="Modifier un utilisateur"
+               styleClass="dialog-title"/>
+
+        <Label text="Modifiez les informations de ce compte."
+               styleClass="dialog-description"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Nom complet"/>
+        <TextField fx:id="nameField"
+                   promptText="Ex. Ahmed Benali"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Nom d'utilisateur"/>
+        <TextField fx:id="loginField"
+                   promptText="Ex. ahmed.benali"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Adresse email"/>
+        <TextField fx:id="emailField"
+                   promptText="Ex. ahmed@email.com"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Rôle"/>
+        <ComboBox fx:id="roleComboBox"
+                  promptText="Sélectionnez un rôle"
+                  maxWidth="Infinity"/>
+    </VBox>
+
+    <Label fx:id="messageLabel"
+           wrapText="true"
+           styleClass="form-message"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button text="Annuler"
+                fx:id="cancelButton"
+                onAction="#handleCancel"
+                styleClass="secondary-button"/>
+
+        <Button text="Enregistrer les modifications"
+                fx:id="saveButton"
+                onAction="#handleSave"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <padding>
+        <Insets top="28" right="30" bottom="28" left="30"/>
+    </padding>
+
+</VBox>
