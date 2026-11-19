@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
 import ma.ensam.gestioncentre.controller.AdminManagementController;
 
 public class MainViewController {
@@ -40,7 +41,15 @@ public class MainViewController {
     @FXML
     private VBox contentArea;
 
+    @FXML
+    private HBox navigationBar;
+
     private User currentUser;
+
+    @FXML
+    private void initialize() {
+        setActiveNavigation("Centre");
+    }
 
     public void setUser(User user) {
         this.currentUser = user;
@@ -114,6 +123,7 @@ public class MainViewController {
 
     @FXML
     private void handleDashboard() {
+        setActiveNavigation("Centre");
         System.out.println("Dashboard selected");
     }
 
@@ -133,6 +143,20 @@ public class MainViewController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        setActiveNavigation("Pédagogie");
+        System.out.println("Students selected");
+    }
+
+    @FXML
+    private void handlePlanning() {
+        setActiveNavigation("Organisation");
+        System.out.println("Planning selected");
+    }
+
+    @FXML
+    private void handleBilling() {
+        setActiveNavigation("Finance");
+        System.out.println("Billing selected");
     }
 
     @FXML
@@ -145,20 +169,12 @@ public class MainViewController {
         System.out.println("Courses selected");
     }
 
-    @FXML
-    private void handlePlanning() {
-        System.out.println("Planning selected");
-    }
 
     @FXML
     private void handleAttendance() {
         System.out.println("Attendance selected");
     }
 
-    @FXML
-    private void handleBilling() {
-        System.out.println("Billing selected");
-    }
 
     @FXML
     private void handleAdministration() {
@@ -173,8 +189,27 @@ public class MainViewController {
 
             contentArea.getChildren().setAll(page);
 
+            contentArea.getChildren().setAll(page);
+
+            setActiveNavigation("Administration");
+
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void setActiveNavigation(String selectedSection) {
+
+        for (javafx.scene.Node node : navigationBar.getChildren()) {
+
+            if (node instanceof Button button) {
+
+                button.getStyleClass().remove("active");
+
+                if (button.getText().equals(selectedSection)) {
+                    button.getStyleClass().add("active");
+                }
+            }
         }
     }
 }
