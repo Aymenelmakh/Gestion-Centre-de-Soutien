@@ -38,11 +38,11 @@
             <Region HBox.hgrow="ALWAYS"/>
 
             <!-- Navigation (the .active class marks the current section) -->
-            <HBox alignment="CENTER" spacing="35">
+            <HBox fx:id="navigationBar" alignment="CENTER" spacing="35">
 
                 <Button text="Centre"
                         onAction="#handleDashboard"
-                        styleClass="nav-button, active"/>
+                        styleClass="nav-button"/>
 
                 <Button text="Pédagogie"
                         onAction="#handleStudents"

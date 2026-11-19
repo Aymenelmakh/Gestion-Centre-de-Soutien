@@ -341,6 +341,17 @@
     -fx-text-fill: #3A4741;
 }
 
+.add-user-dialog .label.eyebrow {
+    -fx-font-size: 11px;
+    -fx-text-fill: #987246;
+}
+
+.add-user-dialog .label.dialog-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 26px;
+    -fx-text-fill: #183D35;
+}
+
 .add-user-dialog .text-field,
 .add-user-dialog .password-field,
 .add-user-dialog .combo-box {

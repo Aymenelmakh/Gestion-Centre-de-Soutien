@@ -81,6 +81,9 @@
                              text="Actions"
                              prefWidth="150"/>
             </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
 
             <placeholder>
                 <Label text="Aucun utilisateur pour le moment."/>
