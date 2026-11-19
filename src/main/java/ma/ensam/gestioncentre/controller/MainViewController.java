@@ -129,6 +129,20 @@ public class MainViewController {
 
     @FXML
     private void handleStudents() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/eleves-view.fxml")
+            );
+
+            Parent page = loader.load();
+            EleveController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            contentArea.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         setActiveNavigation("Pédagogie");
         System.out.println("Students selected");
     }
