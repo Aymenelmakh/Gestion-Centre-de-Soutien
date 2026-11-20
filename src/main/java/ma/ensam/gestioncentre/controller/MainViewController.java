@@ -153,10 +153,32 @@ public class MainViewController {
         System.out.println("Planning selected");
     }
 
+    // ---- PARTIE 6 : Facturation (onglet Finance) ----
     @FXML
     private void handleBilling() {
+
+        // Finance réservée à ADMIN et SECRETAIRE (le service revérifie aussi)
+        if (currentUser == null
+                || (!"ADMIN".equals(currentUser.getRole())
+                && !"SECRETAIRE".equals(currentUser.getRole()))) {
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/factures-view.fxml")
+            );
+
+            Parent page = loader.load();
+            FactureController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            contentArea.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         setActiveNavigation("Finance");
-        System.out.println("Billing selected");
     }
 
     @FXML
@@ -186,8 +208,6 @@ public class MainViewController {
             Parent page = loader.load();
             AdminManagementController controller = loader.getController();
             controller.setCurrentAdmin(currentUser);
-
-            contentArea.getChildren().setAll(page);
 
             contentArea.getChildren().setAll(page);
 
