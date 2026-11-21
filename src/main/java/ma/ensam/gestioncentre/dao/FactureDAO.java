@@ -21,6 +21,7 @@ public class FactureDAO {
         SELECT f.id, f.numero, f.eleve_id,
                CONCAT(e.prenom, ' ', e.nom) AS eleve_nom,
                f.montant_total, f.statut, f.date_emission,
+               f.montant_brut, f.remise, f.motif_remise,
                COALESCE((SELECT SUM(p.montant)
                          FROM paiement p
                          WHERE p.facture_id = f.id), 0) AS montant_paye
@@ -38,6 +39,9 @@ public class FactureDAO {
         f.setMontantPaye(rs.getBigDecimal("montant_paye"));
         f.setStatut(StatutFacture.valueOf(rs.getString("statut")));
         f.setDateEmission(rs.getDate("date_emission").toLocalDate());
+        f.setMontantBrut(rs.getBigDecimal("montant_brut"));
+        f.setRemise(rs.getBigDecimal("remise"));
+        f.setMotifRemise(rs.getString("motif_remise"));
         return f;
     }
 
@@ -99,7 +103,7 @@ public class FactureDAO {
             throws SQLException {
 
         String sql = """
-            SELECT id, facture_id, cours_id, libelle, prix_unitaire
+            SELECT id, facture_id, cours_id, libelle, prix_unitaire, mois
             FROM facture_ligne
             WHERE facture_id = ?
             ORDER BY id
@@ -113,12 +117,15 @@ public class FactureDAO {
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     int coursId = rs.getInt("cours_id");
+                    boolean sansCours = rs.wasNull();
+                    Date mois = rs.getDate("mois");
                     lignes.add(new FactureLigne(
                             rs.getInt("id"),
                             rs.getInt("facture_id"),
-                            rs.wasNull() ? null : coursId,
+                            sansCours ? null : coursId,
                             rs.getString("libelle"),
-                            rs.getBigDecimal("prix_unitaire")
+                            rs.getBigDecimal("prix_unitaire"),
+                            mois == null ? null : mois.toLocalDate()
                     ));
                 }
             }
@@ -131,13 +138,14 @@ public class FactureDAO {
     public int insert(Facture facture) throws SQLException {
 
         String sqlFacture = """
-            INSERT INTO facture (numero, eleve_id, montant_total, statut, date_emission)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO facture (numero, eleve_id, montant_brut, remise, motif_remise,
+                                 montant_total, statut, date_emission)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
         String sqlLigne = """
-            INSERT INTO facture_ligne (facture_id, cours_id, libelle, prix_unitaire)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO facture_ligne (facture_id, cours_id, libelle, prix_unitaire, mois)
+            VALUES (?, ?, ?, ?, ?)
             """;
 
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -152,10 +160,14 @@ public class FactureDAO {
 
                     statement.setString(1, facture.getNumero());
                     statement.setInt(2, facture.getEleveId());
-                    statement.setBigDecimal(3, facture.getMontantTotal());
-                    statement.setString(4, facture.getStatut().name());
-                    statement.setDate(5, Date.valueOf(facture.getDateEmission()));
-                    statement.executeUpdate();
+                    statement.setBigDecimal(3, facture.getMontantBrut());
+                    statement.setBigDecimal(4, facture.getRemise());
+                    statement.setString(5, facture.getMotifRemise());
+                    statement.setBigDecimal(6, facture.getMontantTotal());
+                    statement.setString(7, facture.getStatut().name());
+                    statement.setDate(8, Date.valueOf(facture.getDateEmission()));
+
+                    statement.executeUpdate();   // <-- la ligne qui manquait
 
                     try (ResultSet keys = statement.getGeneratedKeys()) {
                         if (!keys.next()) {
@@ -175,6 +187,11 @@ public class FactureDAO {
                         }
                         statement.setString(3, ligne.getLibelle());
                         statement.setBigDecimal(4, ligne.getPrixUnitaire());
+                        if (ligne.getMois() == null) {
+                            statement.setNull(5, java.sql.Types.DATE);
+                        } else {
+                            statement.setDate(5, Date.valueOf(ligne.getMois()));
+                        }
                         statement.addBatch();
                     }
                     statement.executeBatch();
@@ -209,7 +226,7 @@ public class FactureDAO {
         String prefix = "F-" + annee + "-";
 
         String sql = """
-            SELECT COALESCE(MAX(CAST(SUBSTRING(numero, ?) AS UNSIGNED)), 0)
+            SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(numero, '-', -1) AS UNSIGNED)), 0)
             FROM facture
             WHERE numero LIKE ?
             """;
@@ -217,12 +234,34 @@ public class FactureDAO {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setInt(1, prefix.length() + 1);
-            statement.setString(2, prefix + "%");
+            statement.setString(1, prefix + "%");
 
             try (ResultSet rs = statement.executeQuery()) {
                 rs.next();
                 return String.format("%s%04d", prefix, rs.getInt(1) + 1);
+            }
+        }
+    }
+
+    /** Vrai si cette ligne est déjà sur une facture non annulée. */
+    public boolean libelleDejaFacture(int eleveId, String libelle) throws SQLException {
+
+        String sql = """
+            SELECT 1
+            FROM facture_ligne l
+            JOIN facture f ON f.id = l.facture_id
+            WHERE f.eleve_id = ? AND l.libelle = ? AND f.statut <> 'ANNULEE'
+            LIMIT 1
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, eleveId);
+            statement.setString(2, libelle);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next();
             }
         }
     }
