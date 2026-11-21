@@ -39,4 +39,16 @@ public class Facture {
     public void setDateEmission(LocalDate dateEmission) { this.dateEmission = dateEmission; }
     public List<FactureLigne> getLignes() { return lignes; }
     public void setLignes(List<FactureLigne> lignes) { this.lignes = lignes; }
+    
+        private BigDecimal montantBrut = BigDecimal.ZERO;
+    private BigDecimal remise = BigDecimal.ZERO;
+    private String motifRemise;
+
+    public BigDecimal getMontantBrut() { return montantBrut; }
+    public void setMontantBrut(BigDecimal montantBrut) { this.montantBrut = montantBrut; }
+    public BigDecimal getRemise() { return remise; }
+    public void setRemise(BigDecimal remise) { this.remise = remise; }
+    public String getMotifRemise() { return motifRemise; }
+    public void setMotifRemise(String motifRemise) { this.motifRemise = motifRemise; }
+
 }
