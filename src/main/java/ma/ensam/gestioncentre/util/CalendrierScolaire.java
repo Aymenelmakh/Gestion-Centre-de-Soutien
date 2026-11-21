@@ -1,4 +1,4 @@
-﻿package ma.ensam.gestioncentre.util;
+package ma.ensam.gestioncentre.util;
 
 import java.text.Normalizer;
 import java.time.YearMonth;
