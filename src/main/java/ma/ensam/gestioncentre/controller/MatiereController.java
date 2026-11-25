@@ -1,5 +1,4 @@
 package ma.ensam.gestioncentre.controller;
-
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -19,6 +18,8 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 
 import ma.ensam.gestioncentre.model.Matiere;
 import ma.ensam.gestioncentre.model.User;
@@ -38,7 +39,7 @@ public class MatiereController {
     @FXML private Label matiereCountLabel;
 
     @FXML private TableView<Matiere> matieresTable;
-
+    @FXML private VBox pageRoot;
     @FXML private TableColumn<Matiere, String> nomColumn;
     @FXML private TableColumn<Matiere, Void> actionsColumn;
 
@@ -136,7 +137,27 @@ public class MatiereController {
             matiereCountLabel.setText("Erreur lors du chargement des matières");
         }
     }
+        // Ouvre la page des enseignants dans la zone de contenu principale
+    @FXML
+    private void handleOpenEnseignants() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/enseignants-view.fxml")
+            );
 
+            Parent page = loader.load();
+
+            EnseignantController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            Pane holder = (Pane) pageRoot.getParent();
+            holder.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Impossible d'ouvrir la page des enseignants.");
+        }
+    }
     @FXML
     private void handleAddMatiere() {
         openForm(null);

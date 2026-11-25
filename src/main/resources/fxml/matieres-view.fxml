@@ -9,7 +9,8 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
+<VBox fx:id="pageRoot"
+      xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.MatiereController"
       stylesheets="@../css/eleves.css"
@@ -28,7 +29,9 @@
             </VBox>
 
             <Region HBox.hgrow="ALWAYS"/>
-
+            <Button text="Gérer les enseignants"
+                    onAction="#handleOpenEnseignants"
+                    styleClass="primary-button"/>
             <Button text="+ Ajouter une matière"
                     fx:id="addMatiereButton"
                     onAction="#handleAddMatiere"
