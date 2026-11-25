@@ -29,9 +29,15 @@
             </VBox>
 
             <Region HBox.hgrow="ALWAYS"/>
+
             <Button text="Gérer les enseignants"
                     onAction="#handleOpenEnseignants"
                     styleClass="primary-button"/>
+
+            <Button text="Gérer les cours"
+                    onAction="#handleOpenCours"
+                    styleClass="primary-button"/>
+
             <Button text="+ Ajouter une matière"
                     fx:id="addMatiereButton"
                     onAction="#handleAddMatiere"
@@ -42,7 +48,7 @@
     <!-- Subjects table -->
     <VBox spacing="15" styleClass="users-card">
 
-        <HBox alignment="CENTER_LEFT">
+                <HBox alignment="CENTER_LEFT">
             <Label text="Matières" styleClass="section-title"/>
 
             <Region HBox.hgrow="ALWAYS"/>

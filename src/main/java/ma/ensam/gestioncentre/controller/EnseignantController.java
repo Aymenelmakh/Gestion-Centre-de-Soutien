@@ -180,7 +180,27 @@ public class EnseignantController {
             showError("Impossible d'ouvrir la page des matières.");
         }
     }
+        // Ouvre la page des cours dans la zone de contenu principale
+    @FXML
+    private void handleOpenCours() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/cours-view.fxml")
+            );
 
+            Parent page = loader.load();
+
+            CoursController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            Pane holder = (Pane) pageRoot.getParent();
+            holder.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Impossible d'ouvrir la page des cours.");
+        }
+    }
     // Fenêtre d'attribution des matières d'un enseignant
     private void openMatieresDialog(Enseignant enseignant) {
 

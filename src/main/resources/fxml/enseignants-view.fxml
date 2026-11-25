@@ -29,8 +29,12 @@
 
             <Region HBox.hgrow="ALWAYS"/>
 
-            <Button text="Gérer les matières"
+                        <Button text="Gérer les matières"
                     onAction="#handleOpenMatieres"
+                    styleClass="primary-button"/>
+
+            <Button text="Gérer les cours"
+                    onAction="#handleOpenCours"
                     styleClass="primary-button"/>
 
             <Button text="+ Ajouter un enseignant"
