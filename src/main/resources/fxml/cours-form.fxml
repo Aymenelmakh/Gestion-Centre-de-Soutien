@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.ensam.gestioncentre.controller.CoursFormController"
+      spacing="18"
+      prefWidth="520"
+      stylesheets="@../css/eleves.css"
+      styleClass="add-user-dialog, eleve-dialog">
+
+    <VBox spacing="6">
+        <Label fx:id="eyebrowLabel" text="NOUVEAU COURS" styleClass="eyebrow"/>
+        <Label fx:id="titleLabel" text="Ajouter un cours" styleClass="dialog-title"/>
+        <Label fx:id="descriptionLabel"
+               text="Choisissez d'abord la matière : seuls les enseignants qui l'enseignent sont proposés."
+               wrapText="true"
+               styleClass="dialog-description"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Intitulé"/>
+        <TextField fx:id="intituleField" promptText="Ex. Maths 2 bac SM"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Matière"/>
+        <ComboBox fx:id="matiereCombo"
+                  maxWidth="Infinity"
+                  promptText="Choisir une matière"
+                  styleClass="filter-combo"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Enseignant"/>
+        <ComboBox fx:id="enseignantCombo"
+                  maxWidth="Infinity"
+                  promptText="Choisir un enseignant"
+                  styleClass="filter-combo"/>
+    </VBox>
+
+    <HBox spacing="15">
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Capacité maximale"/>
+            <TextField fx:id="capaciteField" promptText="Ex. 15"/>
+        </VBox>
+
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Tarif"/>
+            <TextField fx:id="tarifField" promptText="Ex. 250 ou 250.50"/>
+        </VBox>
+    </HBox>
+
+    <Label fx:id="messageLabel" wrapText="true" styleClass="form-message"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button text="Annuler"
+                fx:id="cancelButton"
+                onAction="#handleCancel"
+                styleClass="secondary-button"/>
+
+        <Button text="Ajouter le cours"
+                fx:id="saveButton"
+                onAction="#handleSave"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <padding>
+        <Insets top="28" right="30" bottom="28" left="30"/>
+    </padding>
+
+</VBox>
