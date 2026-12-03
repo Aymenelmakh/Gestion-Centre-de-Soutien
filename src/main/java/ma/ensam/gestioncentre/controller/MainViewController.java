@@ -183,7 +183,22 @@ public class MainViewController {
 
     @FXML
     private void handleTeachers() {
-        System.out.println("Teachers selected");
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/matieres-view.fxml")
+            );
+
+            Parent page = loader.load();
+            MatiereController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            contentArea.getChildren().setAll(page);
+
+            setActiveNavigation("Enseignement");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
