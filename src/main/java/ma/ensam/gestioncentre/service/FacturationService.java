@@ -12,6 +12,7 @@ import ma.ensam.gestioncentre.model.ParentLien;
 import ma.ensam.gestioncentre.model.StatutFacture;
 import ma.ensam.gestioncentre.model.TypeRemise;
 import ma.ensam.gestioncentre.model.User;
+import ma.ensam.gestioncentre.model.Cours;
 import ma.ensam.gestioncentre.util.CalendrierScolaire;
 
 import java.math.BigDecimal;
@@ -37,19 +38,27 @@ public class FacturationService {
     private final PaiementDAO paiementDAO;
     private final EleveService eleveService;
     private final ParentService parentService;
-
+    private final CoursService coursService;
+    
     public FacturationService() {
         this(new FactureDAO(), new PaiementDAO(),
-                new EleveService(), new ParentService());
+                new EleveService(), new ParentService(), new CoursService());
     }
 
-    // Constructeur utilisé par les tests (faux DAO)
+    // Constructeur conservé pour les tests existants
     public FacturationService(FactureDAO factureDAO, PaiementDAO paiementDAO,
                               EleveService eleveService, ParentService parentService) {
+        this(factureDAO, paiementDAO, eleveService, parentService, new CoursService());
+    }
+
+    public FacturationService(FactureDAO factureDAO, PaiementDAO paiementDAO,
+                              EleveService eleveService, ParentService parentService,
+                              CoursService coursService) {
         this.factureDAO = factureDAO;
         this.paiementDAO = paiementDAO;
         this.eleveService = eleveService;
         this.parentService = parentService;
+        this.coursService = coursService;
     }
 
     // ------------------------------------------------------------------
@@ -79,7 +88,7 @@ public class FacturationService {
         requireAccess(currentUser);
         return paiementDAO.findByFactureId(factureId);
     }
-
+       
     /** Parent payeur de l'élève (pour l'en-tête de la facture et du reçu). */
     public Optional<Parent> findPayeur(int eleveId) throws SQLException {
         return parentService.findByEleve(eleveId).stream()
@@ -87,6 +96,12 @@ public class FacturationService {
                 .map(ParentLien::getParent)
                 .findFirst();
     }
+     /** Cours proposés pour la facturation (catalogue de la Partie 3). */
+    public List<Cours> findCours(User currentUser) throws SQLException {
+        requireAccess(currentUser);
+        return coursService.findAll();
+    }
+
 
     // ------------------------------------------------------------------
     // Calendrier et calcul des mensualités
@@ -267,9 +282,34 @@ public class FacturationService {
         return factureDAO.insert(facture);
     }
 
-    /** Facture une ou plusieurs mensualités (du mois de début au mois de fin inclus). */
+        /** Saisie libre (sans cours du catalogue) : cours_id reste nul. */
     public int creerFactureMensuelle(User currentUser, int eleveId, String prestation,
                                      BigDecimal tarifMensuel, YearMonth debut, YearMonth fin,
+                                     TypeRemise type, BigDecimal valeur, String motif)
+            throws SQLException {
+        return creerFactureMensuelle(currentUser, eleveId, null, prestation,
+                tarifMensuel, debut, fin, type, valeur, motif);
+    }
+
+    /** Facture les mensualités d'un cours du catalogue : intitulé et tarif repris du cours. */
+    public int creerFactureCours(User currentUser, int eleveId, int coursId,
+                                 YearMonth debut, YearMonth fin,
+                                 TypeRemise type, BigDecimal valeur, String motif)
+            throws SQLException {
+
+        requireAccess(currentUser);
+
+        Cours cours = coursService.findById(coursId)
+                .orElseThrow(() -> new IllegalArgumentException("Cours introuvable."));
+
+        return creerFactureMensuelle(currentUser, eleveId, cours.getId(),
+                cours.getIntitule(), cours.getTarif(), debut, fin, type, valeur, motif);
+    }
+
+    /** Cœur commun : calcule, vérifie les droits, rattache chaque ligne au cours, enregistre. */
+    public int creerFactureMensuelle(User currentUser, int eleveId, Integer coursId,
+                                     String prestation, BigDecimal tarifMensuel,
+                                     YearMonth debut, YearMonth fin,
                                      TypeRemise type, BigDecimal valeur, String motif)
             throws SQLException {
 
@@ -296,6 +336,7 @@ public class FacturationService {
             if (factureDAO.libelleDejaFacture(eleveId, ligne.getLibelle())) {
                 throw new IllegalArgumentException("Déjà facturé : " + ligne.getLibelle() + ".");
             }
+            ligne.setCoursId(coursId);     // rattachement au cours (nul pour une saisie libre)
         }
 
         LocalDate aujourdHui = LocalDate.now();
