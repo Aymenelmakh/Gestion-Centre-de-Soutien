@@ -213,3 +213,57 @@
     -fx-font-size: 12px;
     -fx-text-fill: #B04444;
 }
+
+/* =========================================
+   BOUTON SECONDAIRE (Annuler) + FENÊTRES COMPACTES
+   ========================================= */
+
+.facture-secondary-button,
+.facture-secondary-button:focused {
+    -fx-background-color: #F6F3EC;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5px;
+    -fx-border-color: #D7D9CF;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-text-fill: #3A4741;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-padding: 11px 18px;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.facture-secondary-button:hover {
+    -fx-background-color: #EEF1E9;
+}
+
+.facture-secondary-button:pressed {
+    -fx-background-color: #E8E4D8;
+}
+
+.facture-dialog {
+    -fx-padding: 10px;
+}
+
+.facture-dialog-title {
+    -fx-font-size: 22px;
+}
+
+.facture-dialog .text-field {
+    -fx-padding: 7px 10px;
+    -fx-font-size: 12px;
+}
+
+.facture-dialog .combo-box {
+    -fx-padding: 2px 4px;
+    -fx-font-size: 12px;
+}
+
+.facture-dialog .scroll-pane,
+.facture-dialog .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}

@@ -1,27 +1,55 @@
 package ma.ensam.gestioncentre.controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import ma.ensam.gestioncentre.model.*;
+import javafx.util.StringConverter;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.Priority;
+import javafx.stage.Screen;
+import ma.ensam.gestioncentre.model.Cours;
+import ma.ensam.gestioncentre.model.Eleve;
+import ma.ensam.gestioncentre.model.Facture;
+import ma.ensam.gestioncentre.model.ModePaiement;
+import ma.ensam.gestioncentre.model.Paiement;
+import ma.ensam.gestioncentre.model.Parent;
+import ma.ensam.gestioncentre.model.StatutFacture;
+import ma.ensam.gestioncentre.model.TypeRemise;
+import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EleveService;
 import ma.ensam.gestioncentre.service.FacturationService;
+import ma.ensam.gestioncentre.util.CalendrierScolaire;
 import ma.ensam.gestioncentre.util.PDFUtil;
-
-import java.io.File;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.sql.SQLException;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Optional;
 
 public class FactureController {
 
@@ -155,15 +183,16 @@ public class FactureController {
     // ------------------------------------------------------------------
     // Nouvelle facture
     // ------------------------------------------------------------------
-
-    @FXML
+         @FXML
     private void handleNouvelleFacture() {
 
         List<Eleve> eleves;
+        List<Cours> coursListe;
         try {
             eleves = eleveService.findAll();
-        } catch (SQLException e) {
-            erreur("Impossible de charger les élèves.");
+            coursListe = service.findCours(currentUser);
+        } catch (SQLException | IllegalArgumentException e) {
+            erreur("Impossible de charger les données.");
             return;
         }
         if (eleves.isEmpty()) {
@@ -171,89 +200,198 @@ public class FactureController {
             return;
         }
 
+        // --- Champs ---
         ComboBox<Eleve> eleveBox = new ComboBox<>(FXCollections.observableArrayList(eleves));
         eleveBox.setPromptText("Choisir un élève");
         eleveBox.setMaxWidth(Double.MAX_VALUE);
-        eleveBox.getStyleClass().add("facture-input");
 
-        TextField libelleField = new TextField();
-        libelleField.setPromptText("Ex. Mathématiques - novembre");
-        libelleField.getStyleClass().add("facture-input");
-        HBox.setHgrow(libelleField, javafx.scene.layout.Priority.ALWAYS);
+        ComboBox<Cours> coursBox = new ComboBox<>(FXCollections.observableArrayList(coursListe));
+        coursBox.setPromptText("Choisir un cours du catalogue");
+        coursBox.setMaxWidth(Double.MAX_VALUE);
+        Button saisieLibre = bouton("Saisie libre");
 
-        TextField prixField = new TextField();
-        prixField.setPromptText("Prix");
-        prixField.setPrefWidth(100);
-        prixField.getStyleClass().add("facture-input");
+        TextField prestationField = new TextField();
+        prestationField.setPromptText("Ex. Frais d'inscription");
+        TextField tarifField = new TextField();
+        tarifField.setPromptText("Tarif par mois (MAD)");
 
-        Button ajouter = new Button("Ajouter");
-        ajouter.getStyleClass().add("facture-primary-button");
+        YearMonth courant = YearMonth.now();
+        YearMonth debutAnnee = CalendrierScolaire.debutAnneeScolaire(courant);
+        ObservableList<YearMonth> moisListe = FXCollections.observableArrayList(
+                IntStream.range(0, 24)
+                        .mapToObj(debutAnnee::plusMonths)
+                        .filter(CalendrierScolaire::estMoisScolaire)
+                        .toList());
+        YearMonth parDefaut = CalendrierScolaire.estMoisScolaire(courant) ? courant : debutAnnee;
 
-        ObservableList<FactureLigne> lignes = FXCollections.observableArrayList();
-        ListView<FactureLigne> liste = new ListView<>(lignes);
-        liste.setPrefHeight(150);
-        liste.getStyleClass().add("facture-list");
-        liste.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(FactureLigne l, boolean empty) {
-                super.updateItem(l, empty);
-                setText(empty || l == null ? null
-                        : l.getLibelle() + "  -  " + montant(l.getPrixUnitaire()));
+        StringConverter<YearMonth> convertisseur = new StringConverter<>() {
+            @Override public String toString(YearMonth m) {
+                return m == null ? "" : FacturationService.libelleMois(m);
             }
-        });
+            @Override public YearMonth fromString(String s) { return null; }
+        };
 
-        Button retirer = bouton("Retirer la ligne");
+        ComboBox<YearMonth> debutBox = new ComboBox<>(moisListe);
+        ComboBox<YearMonth> finBox = new ComboBox<>(moisListe);
+        debutBox.setConverter(convertisseur);
+        finBox.setConverter(convertisseur);
+        debutBox.setValue(parDefaut);
+        finBox.setValue(parDefaut);
+        debutBox.setMaxWidth(Double.MAX_VALUE);
+        finBox.setMaxWidth(Double.MAX_VALUE);
 
-        Label totalLabel = new Label("Total : 0.00 MAD");
-        totalLabel.getStyleClass().add("facture-total");
+        Button anneeComplete = bouton("Toute l'année");
+        Button jusquALaFin = bouton("Jusqu'à la fin de l'année");
 
+        ComboBox<TypeRemise> typeBox =
+                new ComboBox<>(FXCollections.observableArrayList(TypeRemise.values()));
+        typeBox.setValue(TypeRemise.AUCUNE);
+        typeBox.setMaxWidth(Double.MAX_VALUE);
+        TextField valeurField = new TextField();
+        valeurField.setPromptText("Valeur");
+        valeurField.setDisable(true);
+        TextField motifField = new TextField();
+        motifField.setPromptText("Motif (ex. Promotion rentrée, fratrie)");
+        motifField.setDisable(true);
+
+        Label infoFin = new Label();
+        infoFin.getStyleClass().add("facture-subtitle");
+        Label resume = new Label();
+        resume.getStyleClass().add("facture-total");
         Label erreurLabel = new Label();
         erreurLabel.getStyleClass().add("facture-error");
 
-        Runnable majTotal = () -> {
-            BigDecimal total = lignes.stream().map(FactureLigne::getPrixUnitaire)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            totalLabel.setText("Total : " + montant(total));
-        };
-
-        ajouter.setOnAction(e -> {
+        // --- Aperçu en direct (aucun enregistrement) ---
+        Runnable apercu = () -> {
             try {
-                BigDecimal prix = lireMontant(prixField.getText());
-                String libelle = libelleField.getText() == null ? "" : libelleField.getText().trim();
-                if (libelle.isEmpty()) {
-                    throw new IllegalArgumentException("Saisissez un libellé.");
+                Eleve eleve = eleveBox.getValue();
+                if (eleve == null) {
+                    resume.setText("");
+                    erreurLabel.setText("Choisissez un élève.");
+                    return;
                 }
-                if (prix.signum() <= 0) {
-                    throw new IllegalArgumentException("Le prix doit être supérieur à 0.");
-                }
-                lignes.add(new FactureLigne(libelle, prix));
-                libelleField.clear();
-                prixField.clear();
+                FacturationService.Devis d = service.calculerDevis(
+                        prestationField.getText(),
+                        lireMontant(tarifField.getText()),
+                        debutBox.getValue(), finBox.getValue(),
+                        typeBox.getValue(),
+                        typeBox.getValue() == TypeRemise.AUCUNE
+                                ? null : lireMontant(valeurField.getText()),
+                        motifField.getText(),
+                        eleve.getNiveau());
+                resume.setText(d.lignes().size() + " mois  |  Brut : " + montant(d.brut())
+                        + "  |  Remise : " + montant(d.remise())
+                        + "  |  À payer : " + montant(d.total()));
                 erreurLabel.setText("");
-                majTotal.run();
             } catch (IllegalArgumentException ex) {
+                resume.setText("");
                 erreurLabel.setText(ex.getMessage());
             }
-        });
+        };
 
-        retirer.setOnAction(e -> {
-            FactureLigne choisie = liste.getSelectionModel().getSelectedItem();
-            if (choisie != null) {
-                lignes.remove(choisie);
-                majTotal.run();
+        // --- Choix d'un cours : intitulé et tarif repris, champs verrouillés ---
+        coursBox.valueProperty().addListener((o, a, cours) -> {
+            boolean choisi = cours != null;
+            prestationField.setDisable(choisi);
+            tarifField.setDisable(choisi);
+            if (choisi) {
+                prestationField.setText(cours.getIntitule());
+                tarifField.setText(cours.getTarif().toPlainString());
             }
+            apercu.run();
+        });
+        saisieLibre.setOnAction(e -> {
+            coursBox.setValue(null);
+            prestationField.clear();
+            tarifField.clear();
         });
 
-        VBox contenu = new VBox(10,
-                champ("Élève", eleveBox),
-                new Label("Lignes de la facture"),
-                new HBox(8, libelleField, prixField, ajouter),
-                liste, retirer, totalLabel, erreurLabel);
-        contenu.setPadding(new Insets(10));
-        contenu.setPrefWidth(520);
+        // --- Mois de fin selon le niveau de l'élève ---
+        eleveBox.valueProperty().addListener((o, a, eleve) -> {
+            if (eleve != null) {
+                YearMonth ref = debutBox.getValue() == null ? parDefaut : debutBox.getValue();
+                YearMonth fin = FacturationService.finAnneePourNiveau(ref, eleve.getNiveau());
+                infoFin.setText("Niveau « " + eleve.getNiveau() + " » : cours jusqu'à "
+                        + FacturationService.libelleMois(fin) + ".");
+            }
+            apercu.run();
+        });
 
+        anneeComplete.setOnAction(e -> {
+            Eleve eleve = eleveBox.getValue();
+            YearMonth ref = debutBox.getValue() == null ? parDefaut : debutBox.getValue();
+            debutBox.setValue(CalendrierScolaire.debutAnneeScolaire(ref));
+            finBox.setValue(FacturationService.finAnneePourNiveau(ref,
+                    eleve == null ? null : eleve.getNiveau()));
+        });
+        jusquALaFin.setOnAction(e -> {
+            Eleve eleve = eleveBox.getValue();
+            YearMonth ref = debutBox.getValue() == null ? parDefaut : debutBox.getValue();
+            finBox.setValue(FacturationService.finAnneePourNiveau(ref,
+                    eleve == null ? null : eleve.getNiveau()));
+        });
+
+        prestationField.textProperty().addListener((o, a, b) -> apercu.run());
+        tarifField.textProperty().addListener((o, a, b) -> apercu.run());
+        valeurField.textProperty().addListener((o, a, b) -> apercu.run());
+        motifField.textProperty().addListener((o, a, b) -> apercu.run());
+        debutBox.valueProperty().addListener((o, a, b) -> apercu.run());
+        finBox.valueProperty().addListener((o, a, b) -> apercu.run());
+        typeBox.valueProperty().addListener((o, a, b) -> {
+            boolean avecRemise = b != TypeRemise.AUCUNE;
+            valeurField.setDisable(!avecRemise);
+            motifField.setDisable(!avecRemise);
+            apercu.run();
+        });
+
+        // --- Mise en page compacte ---
+        HBox coursLigne = new HBox(6, coursBox, saisieLibre);
+        coursLigne.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(coursBox, Priority.ALWAYS);
+
+        VBox prestationBloc = champ("Prestation", prestationField);
+        VBox tarifBloc = champ("Tarif mensuel (MAD)", tarifField);
+        tarifBloc.setPrefWidth(170);
+        tarifBloc.setMinWidth(170);
+        HBox ligneTarif = rangee(prestationBloc, tarifBloc);
+        HBox.setHgrow(tarifBloc, Priority.NEVER);
+
+        debutBox.setPrefWidth(170);
+        finBox.setPrefWidth(170);
+        HBox boutonsMois = new HBox(6, anneeComplete, jusquALaFin);
+        HBox ligneMois = new HBox(10, champ("Du mois", debutBox),
+                champ("Au mois (inclus)", finBox), boutonsMois);
+        ligneMois.setAlignment(Pos.BOTTOM_LEFT);
+
+        VBox typeBloc = champ("Remise / promotion", typeBox);
+        VBox valeurBloc = champ("Valeur", valeurField);
+        typeBloc.setPrefWidth(190);
+        valeurBloc.setPrefWidth(110);
+        HBox ligneRemise = rangee(typeBloc, valeurBloc, champ("Motif", motifField));
+        HBox.setHgrow(typeBloc, Priority.NEVER);
+        HBox.setHgrow(valeurBloc, Priority.NEVER);
+
+        VBox contenu = new VBox(8,
+                rangee(champ("Élève", eleveBox), champ("Cours du catalogue", coursLigne)),
+                ligneTarif,
+                ligneMois,
+                infoFin,
+                ligneRemise,
+                resume, erreurLabel);
+        contenu.setPadding(new Insets(4));
+        contenu.setPrefWidth(640);
+
+        // Défilement : le formulaire ne dépasse jamais de l'écran
+        ScrollPane defilement = new ScrollPane(contenu);
+        defilement.setFitToWidth(true);
+        defilement.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        defilement.getStyleClass().add("facture-scroll");
+        double hauteurMax = Screen.getPrimary().getVisualBounds().getHeight() - 260;
+        defilement.setPrefViewportHeight(Math.min(430, hauteurMax));
         Dialog<ButtonType> dialog = creerDialogue("Nouvelle facture",
-                "Ajoutez une ou plusieurs lignes pour l'élève.", contenu);
+                "Choisissez un cours ou saisissez librement, puis la période.", defilement);     
+       
+       
         ButtonType creerType = new ButtonType("Créer la facture", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, creerType);
 
@@ -265,7 +403,20 @@ public class FactureController {
                 if (eleve == null) {
                     throw new IllegalArgumentException("Choisissez un élève.");
                 }
-                service.creerFacture(currentUser, eleve.getId(), List.copyOf(lignes));
+                BigDecimal valeur = typeBox.getValue() == TypeRemise.AUCUNE
+                        ? null : lireMontant(valeurField.getText());
+
+                if (coursBox.getValue() != null) {
+                    service.creerFactureCours(currentUser, eleve.getId(),
+                            coursBox.getValue().getId(),
+                            debutBox.getValue(), finBox.getValue(),
+                            typeBox.getValue(), valeur, motifField.getText());
+                } else {
+                    service.creerFactureMensuelle(currentUser, eleve.getId(),
+                            prestationField.getText(), lireMontant(tarifField.getText()),
+                            debutBox.getValue(), finBox.getValue(),
+                            typeBox.getValue(), valeur, motifField.getText());
+                }
             } catch (IllegalArgumentException ex) {
                 erreurLabel.setText(ex.getMessage());
                 event.consume();
@@ -280,6 +431,8 @@ public class FactureController {
             refresh();
         }
     }
+     
+         
 
     // ------------------------------------------------------------------
     // Encaissement
@@ -401,7 +554,7 @@ public class FactureController {
     // Utilitaires
     // ------------------------------------------------------------------
 
-    private Dialog<ButtonType> creerDialogue(String titre, String sousTitre, VBox contenu) {
+        private Dialog<ButtonType> creerDialogue(String titre, String sousTitre, Node contenu) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(titre);
         dialog.initOwner(factureTable.getScene().getWindow());
@@ -411,14 +564,31 @@ public class FactureController {
         Label sousTitreLabel = new Label(sousTitre);
         sousTitreLabel.getStyleClass().add("facture-subtitle");
 
-        VBox racine = new VBox(6, titreLabel, sousTitreLabel, contenu);
+        VBox racine = new VBox(4, titreLabel, sousTitreLabel, contenu);
 
         DialogPane pane = dialog.getDialogPane();
-                pane.getStylesheets().addAll(factureTable.getScene().getStylesheets());
+        pane.getStylesheets().addAll(factureTable.getScene().getStylesheets());
         pane.getStylesheets().add(
                 getClass().getResource("/css/facturation.css").toExternalForm());
         pane.getStyleClass().add("facture-dialog");
         pane.setContent(racine);
+
+        // Bouton Annuler : même style que les autres fenêtres de l'application
+        dialog.setOnShowing(e -> {
+            Node annuler = pane.lookupButton(ButtonType.CANCEL);
+            if (annuler != null) {
+                annuler.getStyleClass().add("facture-secondary-button");
+            }
+        });
+
+        // Ordre des boutons : Annuler à gauche, action principale à droite
+        dialog.setOnShown(e -> {
+            Node barre = pane.lookup(".button-bar");
+            if (barre instanceof ButtonBar bar) {
+                bar.setButtonOrder(ButtonBar.BUTTON_ORDER_NONE);
+            }
+        });
+
         return dialog;
     }
 
@@ -426,6 +596,14 @@ public class FactureController {
         Label label = new Label(libelle);
         label.getStyleClass().add("facture-field-label");
         return new VBox(4, label, saisie);
+    }
+        /** Aligne plusieurs blocs sur une ligne ; chacun se partage la largeur. */
+    private HBox rangee(Node... noeuds) {
+        HBox ligne = new HBox(10, noeuds);
+        for (Node n : noeuds) {
+            HBox.setHgrow(n, Priority.ALWAYS);
+        }
+        return ligne;
     }
 
     private Button bouton(String texte) {
