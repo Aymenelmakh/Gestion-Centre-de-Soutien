@@ -169,10 +169,42 @@ public class MainViewController {
         System.out.println("Courses selected");
     }
 
+    @FXML
+    private void handleEnrollments() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/inscriptions-view.fxml")
+            );
+
+            Parent page = loader.load();
+            InscriptionController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            contentArea.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        setActiveNavigation("Inscriptions");
+    }
 
     @FXML
     private void handleAttendance() {
-        System.out.println("Attendance selected");
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/presences-view.fxml")
+            );
+
+            Parent page = loader.load();
+            PresenceController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            contentArea.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        setActiveNavigation("Présences");
     }
 
 
