@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.ensam.gestioncentre.controller.EnseignantFormController"
+      spacing="18"
+      prefWidth="480"
+      stylesheets="@../css/eleves.css"
+      styleClass="add-user-dialog, eleve-dialog">
+
+    <VBox spacing="6">
+        <Label fx:id="eyebrowLabel" text="NOUVEL ENSEIGNANT" styleClass="eyebrow"/>
+        <Label fx:id="titleLabel" text="Ajouter un enseignant" styleClass="dialog-title"/>
+        <Label fx:id="descriptionLabel"
+               text="Renseignez les informations de l'enseignant."
+               styleClass="dialog-description"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Nom"/>
+        <TextField fx:id="nomField" promptText="Ex. Alami"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Email (facultatif)"/>
+        <TextField fx:id="emailField" promptText="Ex. alami@centre.ma"/>
+    </VBox>
+
+    <Label fx:id="messageLabel" wrapText="true" styleClass="form-message"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button text="Annuler"
+                fx:id="cancelButton"
+                onAction="#handleCancel"
+                styleClass="secondary-button"/>
+
+        <Button text="Ajouter l'enseignant"
+                fx:id="saveButton"
+                onAction="#handleSave"
+                styleClass="primary-button"/>
+    </HBox>
+
+    <padding>
+        <Insets top="28" right="30" bottom="28" left="30"/>
+    </padding>
+
+</VBox>
