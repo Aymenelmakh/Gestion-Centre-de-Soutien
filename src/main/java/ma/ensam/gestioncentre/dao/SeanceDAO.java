@@ -3,7 +3,13 @@ package ma.ensam.gestioncentre.dao;
 import ma.ensam.gestioncentre.config.DatabaseConnection;
 import ma.ensam.gestioncentre.model.Seance;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +34,17 @@ public class SeanceDAO {
         }
     }
 
+    /** Crée la séance si (creneau, date) n'existe pas déjà. Retourne true si elle a été créée. */
+    public boolean creerSiAbsente(int creneauId, LocalDate date) throws SQLException {
+        String sql = "INSERT IGNORE INTO seance (creneau_id, date_seance) VALUES (?, ?)";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, creneauId);
+            ps.setDate(2, Date.valueOf(date));
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     public List<Seance> findAll() throws SQLException {
         String sql = "SELECT id, creneau_id, date_seance FROM seance ORDER BY date_seance ASC, id ASC";
         List<Seance> seances = new ArrayList<>();
@@ -42,7 +59,7 @@ public class SeanceDAO {
         return seances;
     }
 
-    public Optional<Seance> findById(int id) throws SQLException {
+    public Optional<Seance> findOptionalById(int id) throws SQLException {
         String sql = "SELECT id, creneau_id, date_seance FROM seance WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -57,7 +74,62 @@ public class SeanceDAO {
         return Optional.empty();
     }
 
-    public boolean existsConflict(int creneauId, java.time.LocalDate dateSeance, Integer excludeSeanceId) throws SQLException {
+    public Seance findById(int id) throws SQLException {
+        String sql = "SELECT id, creneau_id, date_seance FROM seance WHERE id = ?";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        }
+    }
+
+    public List<Seance> findByCours(int coursId) throws SQLException {
+        String sql = "SELECT s.id, s.creneau_id, s.date_seance FROM seance s "
+                + "JOIN creneau cr ON cr.id = s.creneau_id "
+                + "WHERE cr.cours_id = ? ORDER BY s.date_seance";
+        List<Seance> liste = new ArrayList<>();
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, coursId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    liste.add(mapRow(rs));
+                }
+            }
+        }
+        return liste;
+    }
+
+    public Integer findCoursIdBySeance(int seanceId) throws SQLException {
+        return lireEntier(
+                "SELECT cr.cours_id FROM seance s JOIN creneau cr ON cr.id = s.creneau_id WHERE s.id = ?",
+                seanceId
+        );
+    }
+
+    // jour_semaine : 1 = lundi ... 7 = dimanche (même valeur que DayOfWeek.getValue())
+    public Integer findJourSemaine(int creneauId) throws SQLException {
+        return lireEntier("SELECT jour_semaine FROM creneau WHERE id = ?", creneauId);
+    }
+
+    public List<Integer> findCreneauIdsByCours(int coursId) throws SQLException {
+        String sql = "SELECT id FROM creneau WHERE cours_id = ? ORDER BY id";
+        List<Integer> ids = new ArrayList<>();
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, coursId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getInt(1));
+                }
+            }
+        }
+        return ids;
+    }
+
+    public boolean existsConflict(int creneauId, LocalDate dateSeance, Integer excludeSeanceId) throws SQLException {
         StringBuilder sql = new StringBuilder(
                 "SELECT COUNT(*) FROM seance WHERE creneau_id = ? AND date_seance = ?"
         );
@@ -102,6 +174,16 @@ public class SeanceDAO {
 
             stmt.setInt(1, id);
             return stmt.executeUpdate() > 0;
+        }
+    }
+
+    private Integer lireEntier(String sql, int param) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, param);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : null;
+            }
         }
     }
 

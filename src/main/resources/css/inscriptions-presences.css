@@ -1,0 +1,106 @@
+/* =========================================
+   PAGES INSCRIPTIONS ET PRÉSENCES (Partie 5)
+   Réutilise les classes de main.css (tableau, boutons, titres).
+   Styles propres à la partie 5, préfixés .inscription-page / .presence-page.
+   Palette : #183D35 vert forêt, #D99A54 ambre, #DDE8DF sauge, #D7D9CF lignes,
+             #B54747 erreur, #F2E9DB beige, #69786D texte discret
+   ========================================= */
+
+/* Barre de filtre : mêmes styles que .eleve-page, avec les préfixes de la partie 5 */
+.inscription-page .filter-label,
+.presence-page .filter-label {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 11px;
+    -fx-text-fill: #6F746D;
+}
+
+.inscription-page .filter-combo,
+.presence-page .filter-combo {
+    -fx-background-color: white;
+    -fx-border-color: #E4E0D4;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 9px;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+}
+
+.inscription-page .filter-combo:focused,
+.presence-page .filter-combo:focused {
+    -fx-border-color: #183D35;
+}
+
+.presence-page .outline-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #183D35;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-padding: 10px 17px;
+    -fx-border-color: #C8CEC5;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.presence-page .outline-button:hover {
+    -fx-background-color: #EEF1E9;
+}
+
+.inscription-page .places-label {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-text-fill: #69786D;
+}
+
+.inscription-page .places-label.complet {
+    -fx-text-fill: #B54747;
+    -fx-font-weight: bold;
+}
+
+.presence-page .statut-toggle {
+    -fx-background-color: transparent;
+    -fx-text-fill: #183D35;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 12px;
+    -fx-padding: 6 12 6 12;
+    -fx-border-color: #D7D9CF;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.presence-page .statut-toggle:hover {
+    -fx-background-color: #EEF1E9;
+}
+
+.presence-page .statut-toggle.present:selected {
+    -fx-background-color: #DDE8DF;
+    -fx-border-color: #183D35;
+}
+
+.presence-page .statut-toggle.absent:selected {
+    -fx-background-color: #F6E3E3;
+    -fx-border-color: #B54747;
+    -fx-text-fill: #B54747;
+}
+
+.presence-page .statut-toggle.retard:selected {
+    -fx-background-color: #F8EBD9;
+    -fx-border-color: #D99A54;
+    -fx-text-fill: #987246;
+}
+
+.presence-page .statut-toggle.excuse:selected {
+    -fx-background-color: #F2E9DB;
+    -fx-border-color: #69786D;
+    -fx-text-fill: #69786D;
+}
+
+.presence-page .alerte-label {
+    -fx-background-color: #F6E3E3;
+    -fx-text-fill: #B54747;
+    -fx-font-size: 11px;
+    -fx-padding: 3 8 3 8;
+    -fx-background-radius: 5px;
+}

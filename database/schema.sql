@@ -208,6 +208,7 @@ CREATE TABLE IF NOT EXISTS inscription (
     eleve_id INT NOT NULL,
     cours_id INT NOT NULL,
     statut VARCHAR(30) NOT NULL,
+    date_inscription DATE NOT NULL DEFAULT (CURRENT_DATE),
 
     CONSTRAINT fk_inscription_eleve
     FOREIGN KEY (eleve_id)
@@ -218,9 +219,11 @@ CREATE TABLE IF NOT EXISTS inscription (
     REFERENCES cours(id),
 
     CONSTRAINT uq_inscription_eleve_cours
-    UNIQUE (eleve_id, cours_id)
-    ) ENGINE=InnoDB;
+    UNIQUE (eleve_id, cours_id),
 
+    CONSTRAINT chk_inscription_statut
+    CHECK (statut IN ('ACTIVE', 'ANNULEE'))
+    ) ENGINE=InnoDB;
 
 -- =========================================
 -- 13. PRESENCES
@@ -241,7 +244,10 @@ CREATE TABLE IF NOT EXISTS presence (
     REFERENCES eleve(id),
 
     CONSTRAINT uq_presence_seance_eleve
-    UNIQUE (seance_id, eleve_id)
+    UNIQUE (seance_id, eleve_id),
+
+    CONSTRAINT chk_presence_statut
+    CHECK (statut IN ('PRESENT', 'ABSENT', 'RETARD', 'EXCUSE'))
     ) ENGINE=InnoDB;
 
 

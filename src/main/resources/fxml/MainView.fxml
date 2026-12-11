@@ -47,9 +47,19 @@
                 <Button text="Pédagogie"
                         onAction="#handleStudents"
                         styleClass="nav-button"/>
+
                 <Button text="Enseignement"
                         onAction="#handleTeachers"
                         styleClass="nav-button"/>
+
+               <Button text="Inscriptions"
+                        onAction="#handleEnrollments"
+                        styleClass="nav-button"/>
+
+                <Button text="Présences"
+                        onAction="#handleAttendance"
+                        styleClass="nav-button"/>       
+
                 <Button text="Organisation"
                         onAction="#handlePlanning"
                         styleClass="nav-button"/>

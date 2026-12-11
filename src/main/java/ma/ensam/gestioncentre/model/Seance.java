@@ -11,13 +11,13 @@ public class Seance {
     public Seance() {
     }
 
-    public Seance(int id, int creneauId, LocalDate dateSeance) {
-        this.id = id;
+    public Seance(int creneauId, LocalDate dateSeance) {
         this.creneauId = creneauId;
         this.dateSeance = dateSeance;
     }
 
-    public Seance(int creneauId, LocalDate dateSeance) {
+    public Seance(int id, int creneauId, LocalDate dateSeance) {
+        this.id = id;
         this.creneauId = creneauId;
         this.dateSeance = dateSeance;
     }
@@ -44,6 +44,15 @@ public class Seance {
 
     public void setDateSeance(LocalDate dateSeance) {
         this.dateSeance = dateSeance;
+    }
+
+    // Compatibilité avec le code qui appelle getDate() / setDate()
+    public LocalDate getDate() {
+        return dateSeance;
+    }
+
+    public void setDate(LocalDate date) {
+        this.dateSeance = date;
     }
 
     @Override
