@@ -149,8 +149,20 @@ public class MainViewController {
 
     @FXML
     private void handlePlanning() {
-        setActiveNavigation("Organisation");
-        System.out.println("Planning selected");
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/SallesEmploiView.fxml")
+            );
+
+            Parent page = loader.load();
+            contentArea.getChildren().setAll(page);
+
+            setActiveNavigation("Organisation");
+            System.out.println("Planning selected");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
