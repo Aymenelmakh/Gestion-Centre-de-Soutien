@@ -39,7 +39,7 @@ public class SeanceService {
         if (id <= 0) {
             throw new IllegalArgumentException("L'identifiant de la séance doit être positif.");
         }
-        return seanceDAO.findById(id);
+        return Optional.ofNullable(seanceDAO.findById(id));
     }
 
     public boolean modifierSeance(Seance seance) throws SQLException {
