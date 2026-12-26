@@ -32,6 +32,18 @@ public class PresenceDAO {
         return saisies;
     }
 
+    /** Nombre de présences déjà saisies pour une séance. */
+    public int countBySeance(int seanceId) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "SELECT COUNT(*) FROM presence WHERE seance_id = ?")) {
+            ps.setInt(1, seanceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
     /** Enregistre (ou corrige) toute la feuille de présence en une transaction. */
     public void saveAll(int seanceId, Map<Integer, StatutPresence> presences) throws SQLException {
         String sql = "INSERT INTO presence (seance_id, eleve_id, statut) VALUES (?, ?, ?) "

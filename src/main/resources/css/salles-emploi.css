@@ -1,0 +1,91 @@
+/* =========================================
+   PAGE SALLES, CRÉNEAUX & EMPLOI DU TEMPS
+   Réutilise les classes de .admin-page (main.css) :
+   titres, carte, tableau, boutons Modifier / Supprimer.
+   Styles propres à cette page préfixés par .salles-page.
+   Palette : #183D35 (vert forêt), #E4E0D4 (lignes), #6F746D (texte discret)
+   ========================================= */
+
+.salles-page .filter-label {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 11px;
+    -fx-text-fill: #6F746D;
+}
+
+.salles-page .search-field,
+.salles-page .filter-combo {
+    -fx-background-color: white;
+    -fx-border-color: #E4E0D4;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 9px;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+}
+
+.salles-page .search-field {
+    -fx-pref-width: 280px;
+}
+
+.salles-page .search-field:focused,
+.salles-page .filter-combo:focused {
+    -fx-border-color: #183D35;
+}
+
+/* Boutons secondaires à contour (onglets de mode, bouton Vider) */
+.salles-page .outline-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #183D35;
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-padding: 10px 17px;
+    -fx-border-color: #C8CEC5;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.salles-page .outline-button:hover {
+    -fx-background-color: #EEF1E9;
+}
+
+.salles-page .outline-button.active-tab {
+    -fx-background-color: #DCE6DF;
+    -fx-border-color: #183D35;
+    -fx-text-fill: #183D35;
+    -fx-font-weight: bold;
+}
+
+/* =========================================
+   DIALOGUES SALLES / CRÉNEAUX / SÉANCES
+   Même hiérarchie typographique que .eleve-dialog :
+   la règle ".add-user-dialog .label" de main.css réduit tous les
+   libellés à 12px ; ces règles rétablissent titres et sur-titres.
+   ========================================= */
+
+.salles-dialog .label.eyebrow {
+    -fx-font-size: 11px;
+    -fx-text-fill: #987246;
+}
+
+.salles-dialog .label.dialog-title {
+    -fx-font-family: "Fraunces";
+    -fx-font-size: 26px;
+    -fx-text-fill: #183D35;
+}
+
+.salles-dialog .label.dialog-description {
+    -fx-font-size: 13px;
+    -fx-text-fill: #69766E;
+}
+
+.salles-dialog .label.form-message {
+    -fx-font-size: 12px;
+    -fx-text-fill: #B04444;
+}
+
+.salles-dialog .combo-box:focused,
+.salles-dialog .text-field:focused {
+    -fx-border-color: #183D35;
+}
