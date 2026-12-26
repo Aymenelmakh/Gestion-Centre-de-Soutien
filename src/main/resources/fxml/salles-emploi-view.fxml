@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -14,9 +12,9 @@
       xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.SallesEmploiController"
-      stylesheets="@../css/eleves.css"
+      stylesheets="@../css/salles-emploi.css"
       spacing="25"
-      styleClass="admin-page, eleve-page">
+      styleClass="admin-page, salles-page">
 
     <!-- En-tête de section -->
     <VBox spacing="8">
@@ -28,15 +26,25 @@
                 <Label text="Gestion des salles &amp; emplois du temps"
                        styleClass="welcome-title"/>
 
-                <Label text="Consultez et gérez les salles et les séances planifiées au centre."
+                <Label text="Consultez et gérez les salles, les créneaux horaires et les séances planifiées au centre."
                        styleClass="welcome-description"/>
             </VBox>
 
             <Region HBox.hgrow="ALWAYS"/>
 
-            <Button text="Emplois du temps"
-                    fx:id="switchModeButton"
-                    onAction="#handleSwitchMode"
+            <Button text="Salles"
+                    fx:id="sallesTabButton"
+                    onAction="#handleShowSalles"
+                    styleClass="outline-button"/>
+
+            <Button text="Créneaux"
+                    fx:id="creneauxTabButton"
+                    onAction="#handleShowCreneaux"
+                    styleClass="outline-button"/>
+
+            <Button text="Séances"
+                    fx:id="seancesTabButton"
+                    onAction="#handleShowSeances"
                     styleClass="outline-button"/>
 
             <Button text="+ Ajouter une salle"
@@ -62,33 +70,10 @@
                    styleClass="user-count"/>
         </HBox>
 
-        <!-- Barre de saisie salle -->
-        <HBox spacing="15" alignment="BOTTOM_LEFT" styleClass="filter-bar">
-
-            <VBox spacing="5">
-                <Label text="Nom de la salle" styleClass="filter-label"/>
-                <TextField fx:id="txtNomSalle"
-                           promptText="Ex: Salle A1"
-                           styleClass="search-field"/>
-            </VBox>
-
-            <VBox spacing="5">
-                <Label text="Capacité" styleClass="filter-label"/>
-                <TextField fx:id="txtCapaciteSalle"
-                           promptText="Ex: 30"
-                           prefWidth="160"
-                           styleClass="filter-combo"/>
-            </VBox>
-
-            <Button text="Vider"
-                    onAction="#handleViderSalle"
-                    styleClass="outline-button"/>
-
-        </HBox>
-
         <TableView fx:id="sallesTable"
                    VBox.vgrow="ALWAYS"
-                   prefHeight="420">
+                   minHeight="300"
+                   prefHeight="450">
 
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -115,6 +100,66 @@
         </TableView>
     </VBox>
 
+    <!-- ================= CARTE CRÉNEAUX ================= -->
+    <VBox fx:id="creneauxCard"
+          spacing="15"
+          visible="false"
+          managed="false"
+          styleClass="users-card">
+
+        <HBox alignment="CENTER_LEFT">
+            <Label text="Créneaux horaires"
+                   styleClass="section-title"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="creneauCountLabel"
+                   text="0 créneau"
+                   styleClass="user-count"/>
+        </HBox>
+
+        <TableView fx:id="creneauxTable"
+                   VBox.vgrow="ALWAYS"
+                   minHeight="300"
+                   prefHeight="450">
+
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+
+            <columns>
+                <TableColumn fx:id="colCreneauCours"
+                             text="Cours"
+                             prefWidth="200"/>
+
+                <TableColumn fx:id="colCreneauEnseignant"
+                             text="Enseignant"
+                             prefWidth="180"/>
+
+                <TableColumn fx:id="colCreneauSalle"
+                             text="Salle"
+                             prefWidth="140"/>
+
+                <TableColumn fx:id="colCreneauJour"
+                             text="Jour"
+                             prefWidth="120"/>
+
+                <TableColumn fx:id="colCreneauHoraire"
+                             text="Horaire"
+                             prefWidth="130"/>
+
+                <TableColumn fx:id="colCreneauActions"
+                             text="Actions"
+                             prefWidth="200"/>
+            </columns>
+
+            <placeholder>
+                <Label text="Aucun créneau enregistré pour le moment."/>
+            </placeholder>
+
+        </TableView>
+    </VBox>
+
     <!-- ================= CARTE EMPLOIS DU TEMPS (SÉANCES) ================= -->
     <VBox fx:id="seancesCard"
           spacing="15"
@@ -133,30 +178,10 @@
                    styleClass="user-count"/>
         </HBox>
 
-        <!-- Barre de planification séance -->
-        <HBox spacing="15" alignment="BOTTOM_LEFT" styleClass="filter-bar">
-
-            <VBox spacing="5">
-                <Label text="Créneau" styleClass="filter-label"/>
-                <ComboBox fx:id="cmbCreneau"
-                          promptText="Sélectionner un créneau"
-                          prefWidth="340"
-                          styleClass="filter-combo"/>
-            </VBox>
-
-            <VBox spacing="5">
-                <Label text="Date séance (YYYY-MM-DD)" styleClass="filter-label"/>
-                <TextField fx:id="txtDateSeance"
-                           promptText="2026-12-28"
-                           prefWidth="220"
-                           styleClass="filter-combo"/>
-            </VBox>
-
-        </HBox>
-
         <TableView fx:id="seancesTable"
                    VBox.vgrow="ALWAYS"
-                   prefHeight="420">
+                   minHeight="300"
+                   prefHeight="450">
 
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -173,7 +198,7 @@
 
                 <TableColumn fx:id="colSeanceActions"
                              text="Actions"
-                             prefWidth="180"/>
+                             prefWidth="220"/>
             </columns>
 
             <placeholder>

@@ -6,204 +6,195 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
-import ma.ensam.gestioncentre.config.DatabaseConnection;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import ma.ensam.gestioncentre.model.Creneau;
 import ma.ensam.gestioncentre.model.Salle;
 import ma.ensam.gestioncentre.model.Seance;
+import ma.ensam.gestioncentre.model.User;
+import ma.ensam.gestioncentre.service.CreneauService;
 import ma.ensam.gestioncentre.service.SalleService;
 import ma.ensam.gestioncentre.service.SeanceService;
+import ma.ensam.gestioncentre.util.CustomDialog;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class SallesEmploiController {
 
-    public record CreneauOption(
-            int id,
-            String coursIntitule,
-            String salleNom,
-            int jourSemaine,
-            LocalTime heureDebut,
-            LocalTime heureFin
-    ) {
-        public String libelle() {
-            String jour = switch (jourSemaine) {
-                case 1 -> "Lun";
-                case 2 -> "Mar";
-                case 3 -> "Mer";
-                case 4 -> "Jeu";
-                case 5 -> "Ven";
-                case 6 -> "Sam";
-                case 7 -> "Dim";
-                default -> "Jour " + jourSemaine;
-            };
-            String cours = (coursIntitule != null && !coursIntitule.isBlank()) ? coursIntitule : "Cours";
-            String salle = (salleNom != null && !salleNom.isBlank()) ? salleNom : "Salle";
-            return cours + " • " + salle + " (" + jour + " " + heureDebut + "-" + heureFin + ")";
-        }
+    private enum Mode {
+        SALLES,
+        CRENEAUX,
+        SEANCES
     }
 
-    @FXML
-    private VBox pageRoot;
+    @FXML private VBox pageRoot;
 
-    @FXML
-    private Button switchModeButton;
-
-    @FXML
-    private Button primaryActionButton;
+    @FXML private Button sallesTabButton;
+    @FXML private Button creneauxTabButton;
+    @FXML private Button seancesTabButton;
+    @FXML private Button primaryActionButton;
 
     // --- Salles ---
-    @FXML
-    private VBox sallesCard;
+    @FXML private VBox sallesCard;
+    @FXML private Label salleCountLabel;
+    @FXML private TableView<Salle> sallesTable;
+    @FXML private TableColumn<Salle, String> colSalleNom;
+    @FXML private TableColumn<Salle, Integer> colSalleCapacite;
+    @FXML private TableColumn<Salle, Void> colSalleActions;
 
-    @FXML
-    private Label salleCountLabel;
-
-    @FXML
-    private TextField txtNomSalle;
-
-    @FXML
-    private TextField txtCapaciteSalle;
-
-    @FXML
-    private TableView<Salle> sallesTable;
-
-    @FXML
-    private TableColumn<Salle, String> colSalleNom;
-
-    @FXML
-    private TableColumn<Salle, Integer> colSalleCapacite;
-
-    @FXML
-    private TableColumn<Salle, Void> colSalleActions;
+    // --- Créneaux ---
+    @FXML private VBox creneauxCard;
+    @FXML private Label creneauCountLabel;
+    @FXML private TableView<Creneau> creneauxTable;
+    @FXML private TableColumn<Creneau, String> colCreneauCours;
+    @FXML private TableColumn<Creneau, String> colCreneauEnseignant;
+    @FXML private TableColumn<Creneau, String> colCreneauSalle;
+    @FXML private TableColumn<Creneau, String> colCreneauJour;
+    @FXML private TableColumn<Creneau, String> colCreneauHoraire;
+    @FXML private TableColumn<Creneau, Void> colCreneauActions;
 
     // --- Séances ---
-    @FXML
-    private VBox seancesCard;
-
-    @FXML
-    private Label seanceCountLabel;
-
-    @FXML
-    private ComboBox<CreneauOption> cmbCreneau;
-
-    @FXML
-    private TextField txtDateSeance;
-
-    @FXML
-    private TableView<Seance> seancesTable;
-
-    @FXML
-    private TableColumn<Seance, String> colSeanceCreneau;
-
-    @FXML
-    private TableColumn<Seance, LocalDate> colSeanceDate;
-
-    @FXML
-    private TableColumn<Seance, Void> colSeanceActions;
+    @FXML private VBox seancesCard;
+    @FXML private Label seanceCountLabel;
+    @FXML private TableView<Seance> seancesTable;
+    @FXML private TableColumn<Seance, String> colSeanceCreneau;
+    @FXML private TableColumn<Seance, LocalDate> colSeanceDate;
+    @FXML private TableColumn<Seance, Void> colSeanceActions;
 
     private final SalleService salleService = new SalleService();
+    private final CreneauService creneauService = new CreneauService();
     private final SeanceService seanceService = new SeanceService();
 
     private final ObservableList<Salle> sallesData = FXCollections.observableArrayList();
+    private final ObservableList<Creneau> creneauxData = FXCollections.observableArrayList();
     private final ObservableList<Seance> seancesData = FXCollections.observableArrayList();
-    private final ObservableList<CreneauOption> creneauxData = FXCollections.observableArrayList();
     private final Map<Integer, String> creneauLibellesParId = new HashMap<>();
 
-    private boolean modeSeances = false;
-    private Salle salleEnModification = null;
+    private User currentUser;
+    private Mode modeActuel = Mode.SALLES;
 
     @FXML
     public void initialize() {
-        configurerComboCreneau();
         configurerColonnesSalles();
+        configurerColonnesCreneaux();
         configurerColonnesSeances();
         appliquerModeAffichage();
+        appliquerDroits();
         rafraichirTout();
     }
 
-    private void configurerComboCreneau() {
-        cmbCreneau.setItems(creneauxData);
+    /** Appelé par MainViewController après le chargement de la page. */
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
+        appliquerDroits();
+    }
 
-        StringConverter<CreneauOption> converter = new StringConverter<>() {
-            @Override
-            public String toString(CreneauOption option) {
-                return option == null ? "" : option.libelle();
-            }
+    // Seuls ADMIN et SECRETAIRE peuvent modifier (ENSEIGNANT = lecture seule)
+    private boolean canWrite() {
+        return currentUser != null
+                && ("ADMIN".equals(currentUser.getRole())
+                || "SECRETAIRE".equals(currentUser.getRole()));
+    }
 
-            @Override
-            public CreneauOption fromString(String string) {
-                return null;
-            }
-        };
-        cmbCreneau.setConverter(converter);
+    private void appliquerDroits() {
+        boolean write = canWrite();
 
-        cmbCreneau.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(CreneauOption item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.libelle());
-            }
-        });
+        primaryActionButton.setVisible(write);
+        primaryActionButton.setManaged(write);
+
+        colSalleActions.setVisible(write);
+        colCreneauActions.setVisible(write);
+        colSeanceActions.setVisible(write);
+
+        sallesTable.refresh();
+        creneauxTable.refresh();
+        seancesTable.refresh();
     }
 
     @FXML
-    private void handleSwitchMode() {
-        modeSeances = !modeSeances;
+    private void handleShowSalles() {
+        modeActuel = Mode.SALLES;
         appliquerModeAffichage();
-        if (modeSeances) {
-            rafraichirCreneaux();
-            rafraichirSeances();
-        } else {
-            rafraichirSalles();
-        }
+        rafraichirSalles();
+    }
+
+    @FXML
+    private void handleShowCreneaux() {
+        modeActuel = Mode.CRENEAUX;
+        appliquerModeAffichage();
+        rafraichirCreneaux();
+    }
+
+    @FXML
+    private void handleShowSeances() {
+        modeActuel = Mode.SEANCES;
+        appliquerModeAffichage();
+        rafraichirCreneaux();
+        rafraichirSeances();
     }
 
     @FXML
     private void handlePrimaryAction() {
-        if (modeSeances) {
-            handlePlanifierSeance();
-        } else {
-            handleSauvegarderSalle();
+        switch (modeActuel) {
+            case SALLES -> openSalleForm(null);
+            case CRENEAUX -> openCreneauForm(null);
+            case SEANCES -> openSeanceForm(null);
         }
     }
 
     private void appliquerModeAffichage() {
-        sallesCard.setVisible(!modeSeances);
-        sallesCard.setManaged(!modeSeances);
+        boolean isSalles = modeActuel == Mode.SALLES;
+        boolean isCreneaux = modeActuel == Mode.CRENEAUX;
+        boolean isSeances = modeActuel == Mode.SEANCES;
 
-        seancesCard.setVisible(modeSeances);
-        seancesCard.setManaged(modeSeances);
+        sallesCard.setVisible(isSalles);
+        sallesCard.setManaged(isSalles);
 
-        if (modeSeances) {
-            switchModeButton.setText("Gérer les salles");
-            primaryActionButton.setText("+ Planifier une séance");
-        } else {
-            switchModeButton.setText("Emplois du temps");
-            primaryActionButton.setText(salleEnModification == null ? "+ Ajouter une salle" : "Enregistrer");
+        creneauxCard.setVisible(isCreneaux);
+        creneauxCard.setManaged(isCreneaux);
+
+        seancesCard.setVisible(isSeances);
+        seancesCard.setManaged(isSeances);
+
+        setTabActive(sallesTabButton, isSalles);
+        setTabActive(creneauxTabButton, isCreneaux);
+        setTabActive(seancesTabButton, isSeances);
+
+        switch (modeActuel) {
+            case SALLES -> primaryActionButton.setText("+ Ajouter une salle");
+            case CRENEAUX -> primaryActionButton.setText("+ Ajouter un créneau");
+            case SEANCES -> primaryActionButton.setText("+ Ajouter une séance");
         }
     }
+
+    private void setTabActive(Button button, boolean active) {
+        button.getStyleClass().remove("active-tab");
+        if (active) {
+            button.getStyleClass().add("active-tab");
+        }
+    }
+
+    // ================= COLONNES TABLEAUX =================
 
     private void configurerColonnesSalles() {
         colSalleNom.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNom()));
@@ -215,16 +206,13 @@ public class SallesEmploiController {
             private final HBox box = new HBox(8, btnModifier, btnSupprimer);
 
             {
-                box.setAlignment(Pos.CENTER_LEFT);
-                btnModifier.setStyle("-fx-background-color: #ECE6D8; -fx-text-fill: #2B332E; -fx-font-size: 12px; -fx-background-radius: 5px; -fx-padding: 6px 12px; -fx-cursor: hand;");
-                btnSupprimer.setStyle("-fx-background-color: #F7DEDE; -fx-text-fill: #B04444; -fx-font-size: 12px; -fx-background-radius: 5px; -fx-padding: 6px 12px; -fx-cursor: hand;");
+                box.setAlignment(Pos.CENTER);
+                btnModifier.getStyleClass().add("edit-button");
+                btnSupprimer.getStyleClass().add("deactivate-button");
 
                 btnModifier.setOnAction(e -> {
                     Salle salle = getTableView().getItems().get(getIndex());
-                    salleEnModification = salle;
-                    txtNomSalle.setText(salle.getNom());
-                    txtCapaciteSalle.setText(String.valueOf(salle.getCapacite()));
-                    primaryActionButton.setText("Enregistrer");
+                    openSalleForm(salle);
                 });
 
                 btnSupprimer.setOnAction(e -> {
@@ -236,11 +224,62 @@ public class SallesEmploiController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : box);
+                setGraphic(empty || !canWrite() ? null : box);
             }
         });
 
         sallesTable.setItems(sallesData);
+    }
+
+    private void configurerColonnesCreneaux() {
+        colCreneauCours.setCellValueFactory(data -> {
+            String intitule = data.getValue().getCoursIntitule();
+            return new SimpleStringProperty(
+                    intitule != null && !intitule.isBlank() ? intitule : "Cours #" + data.getValue().getCoursId()
+            );
+        });
+        colCreneauEnseignant.setCellValueFactory(data -> {
+            String nom = data.getValue().getEnseignantNom();
+            return new SimpleStringProperty(nom != null ? nom : "");
+        });
+        colCreneauSalle.setCellValueFactory(data -> {
+            String nom = data.getValue().getSalleNom();
+            return new SimpleStringProperty(
+                    nom != null && !nom.isBlank() ? nom : "Salle #" + data.getValue().getSalleId()
+            );
+        });
+        colCreneauJour.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getJourLibelle()));
+        colCreneauHoraire.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getHoraireLibelle()));
+
+        colCreneauActions.setCellFactory(col -> new TableCell<>() {
+            private final Button btnModifier = new Button("Modifier");
+            private final Button btnSupprimer = new Button("Supprimer");
+            private final HBox box = new HBox(8, btnModifier, btnSupprimer);
+
+            {
+                box.setAlignment(Pos.CENTER);
+                btnModifier.getStyleClass().add("edit-button");
+                btnSupprimer.getStyleClass().add("deactivate-button");
+
+                btnModifier.setOnAction(e -> {
+                    Creneau creneau = getTableView().getItems().get(getIndex());
+                    openCreneauForm(creneau);
+                });
+
+                btnSupprimer.setOnAction(e -> {
+                    Creneau creneau = getTableView().getItems().get(getIndex());
+                    supprimerCreneau(creneau);
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !canWrite() ? null : box);
+            }
+        });
+
+        creneauxTable.setItems(creneauxData);
     }
 
     private void configurerColonnesSeances() {
@@ -252,12 +291,19 @@ public class SallesEmploiController {
         colSeanceDate.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().getDateSeance()));
 
         colSeanceActions.setCellFactory(col -> new TableCell<>() {
+            private final Button btnModifier = new Button("Modifier");
             private final Button btnSupprimer = new Button("Supprimer");
-            private final HBox box = new HBox(8, btnSupprimer);
+            private final HBox box = new HBox(8, btnModifier, btnSupprimer);
 
             {
-                box.setAlignment(Pos.CENTER_LEFT);
-                btnSupprimer.setStyle("-fx-background-color: #F7DEDE; -fx-text-fill: #B04444; -fx-font-size: 12px; -fx-background-radius: 5px; -fx-padding: 6px 12px; -fx-cursor: hand;");
+                box.setAlignment(Pos.CENTER);
+                btnModifier.getStyleClass().add("edit-button");
+                btnSupprimer.getStyleClass().add("deactivate-button");
+
+                btnModifier.setOnAction(e -> {
+                    Seance seance = getTableView().getItems().get(getIndex());
+                    openSeanceForm(seance);
+                });
 
                 btnSupprimer.setOnAction(e -> {
                     Seance seance = getTableView().getItems().get(getIndex());
@@ -268,91 +314,146 @@ public class SallesEmploiController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : box);
+                setGraphic(empty || !canWrite() ? null : box);
             }
         });
 
         seancesTable.setItems(seancesData);
     }
 
-    private void handleSauvegarderSalle() {
+    // ================= MODALES (STYLE ELEVE-FORM) =================
+
+    private void openSalleForm(Salle salle) {
         try {
-            int capacite = Integer.parseInt(txtCapaciteSalle.getText().trim());
-            if (salleEnModification == null) {
-                salleService.ajouterSalle(txtNomSalle.getText(), capacite);
-                afficherInfo("Salle ajoutée avec succès.");
-            } else {
-                salleEnModification.setNom(txtNomSalle.getText());
-                salleEnModification.setCapacite(capacite);
-                salleService.modifierSalle(salleEnModification);
-                afficherInfo("Salle modifiée avec succès.");
-            }
-            handleViderSalle();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/salle-form.fxml"));
+            Parent root = loader.load();
+
+            SalleFormController controller = loader.getController();
+            controller.setContext(currentUser, salle);
+
+            afficherModale(root, salle == null ? "Ajouter une salle" : "Modifier une salle", sallesTable.getScene().getWindow());
+
             rafraichirSalles();
-        } catch (NumberFormatException e) {
-            afficherErreur("La capacité doit être un nombre entier valide.");
-        } catch (IllegalArgumentException | SQLException e) {
-            afficherErreur(e.getMessage());
+            rafraichirCreneaux();
+        } catch (IOException e) {
+            e.printStackTrace();
+            afficherErreur("Impossible d'ouvrir le formulaire de salle.");
         }
     }
+
+    private void openCreneauForm(Creneau creneau) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/creneau-form.fxml"));
+            Parent root = loader.load();
+
+            CreneauFormController controller = loader.getController();
+            controller.setContext(currentUser, creneau);
+
+            afficherModale(root, creneau == null ? "Ajouter un créneau" : "Modifier un créneau", creneauxTable.getScene().getWindow());
+
+            rafraichirCreneaux();
+            seancesTable.refresh();
+        } catch (IOException e) {
+            e.printStackTrace();
+            afficherErreur("Impossible d'ouvrir le formulaire de créneau.");
+        }
+    }
+
+    private void openSeanceForm(Seance seance) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/seance-form.fxml"));
+            Parent root = loader.load();
+
+            SeanceFormController controller = loader.getController();
+            controller.setContext(currentUser, seance);
+
+            afficherModale(root, seance == null ? "Ajouter une séance" : "Modifier une séance", seancesTable.getScene().getWindow());
+
+            rafraichirSeances();
+        } catch (IOException e) {
+            e.printStackTrace();
+            afficherErreur("Impossible d'ouvrir le formulaire de séance.");
+        }
+    }
+
+    private void afficherModale(Parent root, String title, Window owner) {
+        Stage dialog = new Stage();
+        dialog.setTitle(title);
+        dialog.initModality(Modality.APPLICATION_MODAL);
+        dialog.initOwner(owner);
+
+        Scene scene = new Scene(root);
+        scene.getStylesheets().add(getClass().getResource("/css/main.css").toExternalForm());
+
+        dialog.setScene(scene);
+        dialog.setResizable(false);
+        dialog.showAndWait();
+    }
+
+    // ================= SUPPRESSIONS =================
 
     private void supprimerSalle(Salle salle) {
         if (salle == null) return;
-        try {
-            salleService.supprimerSalle(salle.getId());
-            if (salleEnModification != null && salleEnModification.getId() == salle.getId()) {
-                handleViderSalle();
-            }
-            rafraichirSalles();
-            afficherInfo("Salle supprimée avec succès.");
-        } catch (IllegalArgumentException | SQLException e) {
-            afficherErreur(e.getMessage());
-        }
-    }
-
-    @FXML
-    private void handleViderSalle() {
-        salleEnModification = null;
-        txtNomSalle.clear();
-        txtCapaciteSalle.clear();
-        sallesTable.getSelectionModel().clearSelection();
-        if (!modeSeances) {
-            primaryActionButton.setText("+ Ajouter une salle");
-        }
-    }
-
-    private void handlePlanifierSeance() {
-        CreneauOption selectedCreneau = cmbCreneau.getSelectionModel().getSelectedItem();
-        if (selectedCreneau == null) {
-            afficherErreur("Veuillez sélectionner un créneau.");
+        Window owner = sallesTable.getScene().getWindow();
+        if (!confirmerSuppression(owner, "Supprimer une salle", "Voulez-vous vraiment supprimer la salle « " + salle.getNom() + " » ?")) {
             return;
         }
-
         try {
-            LocalDate dateSeance = LocalDate.parse(txtDateSeance.getText().trim());
+            salleService.supprimerSalle(currentUser, salle.getId());
+            rafraichirSalles();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            afficherErreur("Impossible de supprimer la salle : " + e.getMessage());
+        }
+    }
 
-            seanceService.planifierSeance(selectedCreneau.id(), dateSeance);
-            cmbCreneau.getSelectionModel().clearSelection();
-            txtDateSeance.clear();
-            rafraichirSeances();
-            afficherInfo("Séance planifiée avec succès.");
-        } catch (DateTimeParseException e) {
-            afficherErreur("Format de date invalide (utilisez YYYY-MM-DD, ex: 2026-12-28).");
-        } catch (IllegalArgumentException | IllegalStateException | SQLException e) {
-            afficherErreur(e.getMessage());
+    private void supprimerCreneau(Creneau creneau) {
+        if (creneau == null) return;
+        Window owner = creneauxTable.getScene().getWindow();
+        if (!confirmerSuppression(owner, "Supprimer un créneau", "Voulez-vous vraiment supprimer le créneau « " + creneau.libelle() + " » ?")) {
+            return;
+        }
+        try {
+            creneauService.supprimerCreneau(currentUser, creneau.getId());
+            rafraichirCreneaux();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            afficherErreur("Impossible de supprimer le créneau : " + e.getMessage());
         }
     }
 
     private void supprimerSeance(Seance seance) {
         if (seance == null) return;
+        Window owner = seancesTable.getScene().getWindow();
+        if (!confirmerSuppression(owner, "Supprimer une séance", "Voulez-vous vraiment supprimer la séance du " + seance.getDateSeance() + " ?")) {
+            return;
+        }
         try {
-            seanceService.supprimerSeance(seance.getId());
+            seanceService.supprimerSeance(currentUser, seance.getId());
             rafraichirSeances();
-            afficherInfo("Séance supprimée avec succès.");
-        } catch (IllegalArgumentException | SQLException e) {
-            afficherErreur(e.getMessage());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            afficherErreur("Impossible de supprimer la séance : " + e.getMessage());
         }
     }
+
+    private boolean confirmerSuppression(Window owner, String title, String message) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.initOwner(owner);
+        confirm.setTitle(title);
+        confirm.setHeaderText(null);
+        confirm.setContentText(message);
+        Optional<ButtonType> result = confirm.showAndWait();
+        return result.isPresent() && result.get() == ButtonType.OK;
+    }
+
+    // ================= RAFRAÎCHISSEMENT =================
 
     private void rafraichirTout() {
         rafraichirSalles();
@@ -362,77 +463,46 @@ public class SallesEmploiController {
 
     private void rafraichirSalles() {
         try {
-            var list = salleService.listerSalles();
+            List<Salle> list = salleService.listerSalles();
             sallesData.setAll(list);
             salleCountLabel.setText(list.size() + (list.size() <= 1 ? " salle" : " salles"));
         } catch (SQLException e) {
-            afficherErreur("Erreur chargement des salles : " + e.getMessage());
+            e.printStackTrace();
+            salleCountLabel.setText("Erreur lors du chargement des salles");
         }
     }
 
     private void rafraichirCreneaux() {
-        String sql = """
-                SELECT cr.id,
-                       c.intitule AS cours_intitule,
-                       s.nom AS salle_nom,
-                       cr.jour_semaine,
-                       cr.heure_debut,
-                       cr.heure_fin
-                FROM creneau cr
-                LEFT JOIN cours c ON cr.cours_id = c.id
-                LEFT JOIN salle s ON cr.salle_id = s.id
-                ORDER BY cr.jour_semaine, cr.heure_debut, cr.id
-                """;
-        List<CreneauOption> loaded = new ArrayList<>();
-        Map<Integer, String> map = new HashMap<>();
+        try {
+            List<Creneau> list = creneauService.listerCreneaux();
+            creneauxData.setAll(list);
+            creneauCountLabel.setText(list.size() + (list.size() <= 1 ? " créneau" : " créneaux"));
 
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String cours = rs.getString("cours_intitule");
-                String salle = rs.getString("salle_nom");
-                int jour = rs.getInt("jour_semaine");
-                LocalTime debut = rs.getTime("heure_debut").toLocalTime();
-                LocalTime fin = rs.getTime("heure_fin").toLocalTime();
-
-                CreneauOption option = new CreneauOption(id, cours, salle, jour, debut, fin);
-                loaded.add(option);
-                map.put(id, option.libelle());
-            }
-
-            creneauxData.setAll(loaded);
             creneauLibellesParId.clear();
-            creneauLibellesParId.putAll(map);
+            for (Creneau creneau : list) {
+                creneauLibellesParId.put(creneau.getId(), creneau.libelle());
+            }
             seancesTable.refresh();
         } catch (SQLException e) {
-            afficherErreur("Erreur chargement des créneaux : " + e.getMessage());
+            e.printStackTrace();
+            creneauCountLabel.setText("Erreur lors du chargement des créneaux");
         }
     }
 
     private void rafraichirSeances() {
         try {
-            var list = seanceService.listerSeances();
+            List<Seance> list = seanceService.listerSeances();
             seancesData.setAll(list);
             seanceCountLabel.setText(list.size() + (list.size() <= 1 ? " séance" : " séances"));
         } catch (SQLException e) {
-            afficherErreur("Erreur chargement des séances : " + e.getMessage());
+            e.printStackTrace();
+            seanceCountLabel.setText("Erreur lors du chargement des séances");
         }
     }
 
     private void afficherErreur(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Erreur");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void afficherInfo(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Information");
+        alert.setTitle("Gestion des salles & emplois du temps");
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();

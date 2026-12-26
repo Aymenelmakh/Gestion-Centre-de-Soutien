@@ -2,6 +2,7 @@ package ma.ensam.gestioncentre.service;
 
 import ma.ensam.gestioncentre.dao.SalleDAO;
 import ma.ensam.gestioncentre.model.Salle;
+import ma.ensam.gestioncentre.model.User;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -19,7 +20,8 @@ public class SalleService {
         this.salleDAO = salleDAO;
     }
 
-    public Salle ajouterSalle(String nom, int capacite) throws SQLException {
+    public Salle ajouterSalle(User currentUser, String nom, int capacite) throws SQLException {
+        requireWriteAccess(currentUser);
         validerDonneesSalle(nom, capacite);
         Salle salle = new Salle(nom.trim(), capacite);
         return salleDAO.create(salle);
@@ -36,7 +38,8 @@ public class SalleService {
         return salleDAO.findById(id);
     }
 
-    public boolean modifierSalle(Salle salle) throws SQLException {
+    public boolean modifierSalle(User currentUser, Salle salle) throws SQLException {
+        requireWriteAccess(currentUser);
         if (salle == null || salle.getId() <= 0) {
             throw new IllegalArgumentException("La salle à modifier est invalide.");
         }
@@ -45,11 +48,20 @@ public class SalleService {
         return salleDAO.update(salle);
     }
 
-    public boolean supprimerSalle(int id) throws SQLException {
+    public boolean supprimerSalle(User currentUser, int id) throws SQLException {
+        requireWriteAccess(currentUser);
         if (id <= 0) {
             throw new IllegalArgumentException("L'identifiant de la salle doit être positif.");
         }
         return salleDAO.deleteById(id);
+    }
+
+    private void requireWriteAccess(User currentUser) {
+        if (currentUser == null
+                || (!"ADMIN".equals(currentUser.getRole())
+                && !"SECRETAIRE".equals(currentUser.getRole()))) {
+            throw new IllegalArgumentException("Droits insuffisants.");
+        }
     }
 
     private void validerDonneesSalle(String nom, int capacite) {
