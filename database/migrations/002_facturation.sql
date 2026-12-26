@@ -1,0 +1,8 @@
+USE gestion_centre_soutien;
+ALTER TABLE facture
+ADD COLUMN date_emission DATE NOT NULL DEFAULT (CURRENT_DATE);
+ALTER TABLE facture_ligne
+ADD COLUMN libelle VARCHAR(150) NOT NULL DEFAULT '',
+    MODIFY cours_id INT NULL;
+ALTER TABLE paiement
+ADD COLUMN date_paiement DATE NOT NULL DEFAULT (CURRENT_DATE);

@@ -261,7 +261,10 @@ CREATE TABLE IF NOT EXISTS facture (
     eleve_id INT NOT NULL,
     montant_total DECIMAL(10,2) NOT NULL,
     statut VARCHAR(30) NOT NULL,
-
+    montant_brut DECIMAL(10,2) NOT NULL DEFAULT 0,
+    remise DECIMAL(10,2) NOT NULL DEFAULT 0,
+    motif_remise VARCHAR(255) NULL, 
+    date_emission DATE NOT NULL DEFAULT (CURRENT_DATE),
     CONSTRAINT fk_facture_eleve
     FOREIGN KEY (eleve_id)
     REFERENCES eleve(id),
@@ -278,9 +281,10 @@ CREATE TABLE IF NOT EXISTS facture (
 CREATE TABLE IF NOT EXISTS facture_ligne (
     id INT AUTO_INCREMENT PRIMARY KEY,
     facture_id INT NOT NULL,
-    cours_id INT NOT NULL,
+    cours_id INT NULL,
     prix_unitaire DECIMAL(10,2) NOT NULL,
-
+    libelle VARCHAR(150) NOT NULL DEFAULT '',
+    mois DATE NULL,
     CONSTRAINT fk_facture_ligne_facture
     FOREIGN KEY (facture_id)
     REFERENCES facture(id),
@@ -303,6 +307,7 @@ CREATE TABLE IF NOT EXISTS paiement (
     facture_id INT NOT NULL,
     montant DECIMAL(10,2) NOT NULL,
     mode VARCHAR(30) NOT NULL,
+    date_paiement DATE NOT NULL DEFAULT (CURRENT_DATE),
 
     CONSTRAINT fk_paiement_facture
     FOREIGN KEY (facture_id)

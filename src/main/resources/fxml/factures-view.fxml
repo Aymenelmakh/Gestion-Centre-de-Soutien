@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.net.URL?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.ensam.gestioncentre.controller.FactureController"
+      spacing="20" styleClass="facture-page">
+    
+
+     <stylesheets>
+        <URL value="@/css/facturation.css"/>
+    </stylesheets>
+
+    <padding>
+        <Insets top="30" right="36" bottom="30" left="36"/>
+    </padding>
+
+    <HBox alignment="BOTTOM_LEFT" spacing="20">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="FINANCE" styleClass="facture-eyebrow"/>
+            <Label text="Facturation" styleClass="facture-title"/>
+            <Label text="Créez les factures, encaissez les paiements et éditez les reçus."
+                   styleClass="facture-subtitle"/>
+        </VBox>
+        <Button text="+ Nouvelle facture" styleClass="facture-primary-button"
+                onAction="#handleNouvelleFacture"/>
+    </HBox>
+
+    <VBox spacing="14" styleClass="facture-card" VBox.vgrow="ALWAYS">
+
+        <HBox alignment="CENTER_LEFT">
+            <Label text="Factures" styleClass="facture-card-title" HBox.hgrow="ALWAYS"
+                   maxWidth="Infinity"/>
+            <Label fx:id="countLabel" styleClass="facture-count"/>
+        </HBox>
+
+        <HBox spacing="16">
+            <VBox spacing="4">
+                <Label text="Rechercher" styleClass="facture-field-label"/>
+                <TextField fx:id="searchField" promptText="N° de facture, nom ou prénom"
+                           prefWidth="300" styleClass="facture-input"/>
+            </VBox>
+            <VBox spacing="4">
+                <Label text="Statut" styleClass="facture-field-label"/>
+                <ComboBox fx:id="statutFilter" prefWidth="200" styleClass="facture-input"/>
+            </VBox>
+        </HBox>
+
+        <TableView fx:id="factureTable" styleClass="facture-table" VBox.vgrow="ALWAYS">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="numeroColumn" text="N° facture"/>
+                <TableColumn fx:id="eleveColumn" text="Élève"/>
+                <TableColumn fx:id="dateColumn" text="Date"/>
+                <TableColumn fx:id="totalColumn" text="Total"/>
+                <TableColumn fx:id="payeColumn" text="Payé"/>
+                <TableColumn fx:id="soldeColumn" text="Solde"/>
+                <TableColumn fx:id="statutColumn" text="Statut"/>
+                <TableColumn fx:id="actionsColumn" text="Actions" minWidth="340"/>
+            </columns>
+            <placeholder>
+                <Label text="Aucune facture"/>
+            </placeholder>
+        </TableView>
+    </VBox>
+</VBox>
