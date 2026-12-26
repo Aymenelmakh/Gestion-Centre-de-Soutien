@@ -5,6 +5,7 @@ import ma.ensam.gestioncentre.model.Facture;
 import ma.ensam.gestioncentre.model.FactureLigne;
 import ma.ensam.gestioncentre.model.StatutFacture;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -263,6 +264,26 @@ public class FactureDAO {
             try (ResultSet rs = statement.executeQuery()) {
                 return rs.next();
             }
+        }
+    }
+        /** Met à jour la remise d'une facture et son total (le brut ne change pas). */
+    public void updateRemise(int factureId, BigDecimal remise, String motif,
+                             BigDecimal total) throws SQLException {
+
+        String sql = """
+            UPDATE facture
+            SET remise = ?, motif_remise = ?, montant_total = ?
+            WHERE id = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setBigDecimal(1, remise);
+            statement.setString(2, motif);
+            statement.setBigDecimal(3, total);
+            statement.setInt(4, factureId);
+            statement.executeUpdate();
         }
     }
 }

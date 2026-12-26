@@ -99,6 +99,39 @@ class FacturationServiceTest {
         service.enregistrerPaiement(admin, id, new BigDecimal("100"), ModePaiement.ESPECES);
         assertThrows(IllegalArgumentException.class, () -> service.annulerFacture(admin, id));
     }
+        @Test
+    void modifierRemise_recalculeLeTotal() throws Exception {
+        int id = factureDe500();
+        service.modifierRemise(admin, id, new BigDecimal("50"), "Fratrie");
+
+        Facture f = factureDAO.findById(id).get();
+        assertEquals(0, new BigDecimal("450.00").compareTo(f.getMontantTotal()));
+        assertEquals("Fratrie", f.getMotifRemise());
+    }
+
+    @Test
+    void modifierRemise_refuseeSiPaiementExistant() throws Exception {
+        int id = factureDe500();
+        service.enregistrerPaiement(admin, id, new BigDecimal("100"), ModePaiement.ESPECES);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.modifierRemise(admin, id, new BigDecimal("50"), "Fratrie"));
+    }
+
+    @Test
+    void modifierRemise_sansMotifRefusee() throws Exception {
+        int id = factureDe500();
+        assertThrows(IllegalArgumentException.class,
+                () -> service.modifierRemise(admin, id, new BigDecimal("50"), " "));
+    }
+
+    @Test
+    void modifierRemise_grosseRemiseReserveeALAdmin() throws Exception {
+        User secretaire = new User(3, "S", "s", "s@a.ma", "x", "SECRETAIRE", null, "ACTIF");
+        int id = factureDe500();
+        assertThrows(IllegalArgumentException.class,
+                () -> service.modifierRemise(secretaire, id, new BigDecimal("150"), "Geste"));
+        assertDoesNotThrow(() -> service.modifierRemise(admin, id, new BigDecimal("150"), "Geste"));
+    }
 
     // ------------------ faux DAO en mémoire ------------------
 
@@ -149,6 +182,13 @@ class FacturationServiceTest {
         @Override
         public void updateStatut(int id, StatutFacture statut) {
             items.get(id).setStatut(statut);
+        }
+                @Override
+        public void updateRemise(int id, BigDecimal remise, String motif, BigDecimal total) {
+            Facture f = items.get(id);
+            f.setRemise(remise);
+            f.setMotifRemise(motif);
+            f.setMontantTotal(total);
         }
     }
 }

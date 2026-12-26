@@ -417,6 +417,53 @@ public class FacturationService {
         factureDAO.updateStatut(factureId, StatutFacture.ANNULEE);
     }
 
+
+        /** Modifie la remise d'une facture impayée n'ayant reçu aucun paiement. */
+    public void modifierRemise(User currentUser, int factureId,
+                               BigDecimal remise, String motif) throws SQLException {
+
+        requireAccess(currentUser);
+
+        Facture facture = factureDAO.findById(factureId)
+                .orElseThrow(() -> new IllegalArgumentException("Facture introuvable."));
+
+        if (facture.getStatut() != StatutFacture.IMPAYEE
+                || facture.getMontantPaye().signum() > 0) {
+            throw new IllegalArgumentException(
+                    "Seule une facture impayée, sans paiement, peut être modifiée.");
+        }
+
+        BigDecimal nouvelle = remise == null
+                ? BigDecimal.ZERO : remise.setScale(2, RoundingMode.HALF_UP);
+        String motifNettoye = motif == null ? "" : motif.trim();
+
+        if (nouvelle.signum() < 0) {
+            throw new IllegalArgumentException("La remise ne peut pas être négative.");
+        }
+        if (nouvelle.signum() > 0 && motifNettoye.isEmpty()) {
+            throw new IllegalArgumentException("Précisez le motif de la remise.");
+        }
+        if (motifNettoye.length() > 255) {
+            throw new IllegalArgumentException("Le motif ne doit pas dépasser 255 caractères.");
+        }
+
+        BigDecimal brut = facture.getMontantBrut();
+        if (nouvelle.compareTo(brut) >= 0) {
+            throw new IllegalArgumentException("La remise ne peut pas couvrir tout le montant.");
+        }
+
+        BigDecimal plafond = brut.multiply(MAX_REMISE_SECRETAIRE)
+                .divide(CENT, 2, RoundingMode.HALF_UP);
+        if (nouvelle.compareTo(plafond) > 0 && !"ADMIN".equals(currentUser.getRole())) {
+            throw new IllegalArgumentException(
+                    "Une remise supérieure à " + MAX_REMISE_SECRETAIRE
+                            + "% doit être accordée par un administrateur.");
+        }
+
+        factureDAO.updateRemise(factureId, nouvelle,
+                nouvelle.signum() == 0 ? null : motifNettoye, brut.subtract(nouvelle));
+    }
+
     // ------------------------------------------------------------------
     // Méthodes privées
     // ------------------------------------------------------------------
