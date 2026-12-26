@@ -62,7 +62,7 @@
                 <TableColumn fx:id="payeColumn" text="Payé"/>
                 <TableColumn fx:id="soldeColumn" text="Solde"/>
                 <TableColumn fx:id="statutColumn" text="Statut"/>
-                <TableColumn fx:id="actionsColumn" text="Actions" minWidth="260"/>
+                <TableColumn fx:id="actionsColumn" text="Actions" minWidth="340"/>
             </columns>
             <placeholder>
                 <Label text="Aucune facture"/>

@@ -116,16 +116,85 @@ public class FactureController {
 
         actionsColumn.setCellFactory(col -> new TableCell<>() {
             private final Button encaisser = bouton("Encaisser");
+            private final Button modifier = bouton("Modifier");
             private final Button recu = bouton("Reçu PDF");
             private final Button annuler = bouton("Annuler");
-            private final HBox box = new HBox(6, encaisser, recu, annuler);
+            private final HBox box = new HBox(6, encaisser, modifier, recu, annuler);
 
             {
                 annuler.getStyleClass().add("facture-danger-button");
                 encaisser.setOnAction(e -> handleEncaisser(getTableView().getItems().get(getIndex())));
+                modifier.setOnAction(e -> handleModifier(getTableView().getItems().get(getIndex())));
                 recu.setOnAction(e -> handleRecu(getTableView().getItems().get(getIndex())));
                 annuler.setOnAction(e -> handleAnnuler(getTableView().getItems().get(getIndex())));
             }
+                // ------------------------------------------------------------------
+    // Modification de la remise
+    // ------------------------------------------------------------------
+
+    private void handleModifier(Facture facture) {
+
+        TextField remiseField = new TextField(
+                facture.getRemise().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        TextField motifField = new TextField(
+                facture.getMotifRemise() == null ? "" : facture.getMotifRemise());
+        motifField.setPromptText("Motif (ex. Promotion rentrée, fratrie)");
+
+        Label brutLabel = new Label("Montant brut : " + montant(facture.getMontantBrut()));
+        Label totalLabel = new Label();
+        totalLabel.getStyleClass().add("facture-total");
+        Label erreurLabel = new Label();
+        erreurLabel.getStyleClass().add("facture-error");
+
+        Runnable apercu = () -> {
+            try {
+                BigDecimal r = remiseField.getText() == null || remiseField.getText().isBlank()
+                        ? BigDecimal.ZERO : lireMontant(remiseField.getText());
+                totalLabel.setText("Nouveau total : "
+                        + montant(facture.getMontantBrut().subtract(r)));
+                erreurLabel.setText("");
+            } catch (IllegalArgumentException ex) {
+                totalLabel.setText("");
+                erreurLabel.setText(ex.getMessage());
+            }
+        };
+        remiseField.textProperty().addListener((o, a, b) -> apercu.run());
+        apercu.run();
+
+        VBox contenu = new VBox(14,
+                brutLabel,
+                champ("Remise totale (MAD)", remiseField),
+                champ("Motif", motifField),
+                totalLabel, erreurLabel);
+        contenu.setPadding(new Insets(10));
+        contenu.setPrefWidth(420);
+
+        Dialog<ButtonType> dialog = creerDialogue("Modifier la facture",
+                facture.getNumero() + " - " + facture.getEleveNom(), contenu);
+        ButtonType okType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, okType);
+
+        Button ok = (Button) dialog.getDialogPane().lookupButton(okType);
+        ok.getStyleClass().add("facture-primary-button");
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                BigDecimal r = remiseField.getText() == null || remiseField.getText().isBlank()
+                        ? BigDecimal.ZERO : lireMontant(remiseField.getText());
+                service.modifierRemise(currentUser, facture.getId(), r, motifField.getText());
+            } catch (IllegalArgumentException ex) {
+                erreurLabel.setText(ex.getMessage());
+                event.consume();
+            } catch (SQLException ex) {
+                erreurLabel.setText("Erreur base de données.");
+                ex.printStackTrace();
+                event.consume();
+            }
+        });
+
+        if (dialog.showAndWait().filter(b -> b == okType).isPresent()) {
+            refresh();
+        }
+    }
 
             @Override
             protected void updateItem(Void item, boolean empty) {
@@ -135,15 +204,25 @@ public class FactureController {
                     return;
                 }
                 Facture f = getTableView().getItems().get(getIndex());
+                boolean annulee = f.getStatut() == StatutFacture.ANNULEE;
                 boolean ouverte = f.getStatut() == StatutFacture.IMPAYEE
                         || f.getStatut() == StatutFacture.PARTIELLE;
+                boolean modifiable = f.getStatut() == StatutFacture.IMPAYEE
+                        && f.getMontantPaye().signum() == 0;
 
                 encaisser.setVisible(ouverte);
                 encaisser.setManaged(ouverte);
-                annuler.setVisible(ouverte && f.getMontantPaye().signum() == 0);
-                annuler.setManaged(annuler.isVisible());
-                recu.setVisible(f.getStatut() != StatutFacture.ANNULEE);
-                recu.setManaged(recu.isVisible());
+
+                // Modifier et Annuler : visibles sauf si annulée, grisés si impossibles
+                modifier.setVisible(!annulee);
+                modifier.setManaged(!annulee);
+                modifier.setDisable(!modifiable);
+                annuler.setVisible(!annulee);
+                annuler.setManaged(!annulee);
+                annuler.setDisable(!modifiable);
+
+                recu.setVisible(!annulee);
+                recu.setManaged(!annulee);
                 setGraphic(box);
             }
         });
@@ -359,7 +438,14 @@ public class FactureController {
         debutBox.setPrefWidth(170);
         finBox.setPrefWidth(170);
         HBox boutonsMois = new HBox(6, anneeComplete, jusquALaFin);
-        HBox ligneMois = new HBox(10, champ("Du mois", debutBox),
+        boutonsMois.setAlignment(Pos.BOTTOM_LEFT);
+        // Mêmes hauteurs que les listes de mois
+        anneeComplete.minHeightProperty().bind(debutBox.heightProperty());
+        anneeComplete.prefHeightProperty().bind(debutBox.heightProperty());
+        jusquALaFin.minHeightProperty().bind(debutBox.heightProperty());
+        jusquALaFin.prefHeightProperty().bind(debutBox.heightProperty());
+
+        HBox ligneMois = new HBox(14, champ("Du mois", debutBox),
                 champ("Au mois (inclus)", finBox), boutonsMois);
         ligneMois.setAlignment(Pos.BOTTOM_LEFT);
 
@@ -371,7 +457,7 @@ public class FactureController {
         HBox.setHgrow(typeBloc, Priority.NEVER);
         HBox.setHgrow(valeurBloc, Priority.NEVER);
 
-        VBox contenu = new VBox(8,
+        VBox contenu = new VBox(18,
                 rangee(champ("Élève", eleveBox), champ("Cours du catalogue", coursLigne)),
                 ligneTarif,
                 ligneMois,
@@ -387,7 +473,7 @@ public class FactureController {
         defilement.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         defilement.getStyleClass().add("facture-scroll");
         double hauteurMax = Screen.getPrimary().getVisualBounds().getHeight() - 260;
-        defilement.setPrefViewportHeight(Math.min(430, hauteurMax));
+        defilement.setPrefViewportHeight(Math.min(520, hauteurMax));
         Dialog<ButtonType> dialog = creerDialogue("Nouvelle facture",
                 "Choisissez un cours ou saisissez librement, puis la période.", defilement);     
        
@@ -592,18 +678,18 @@ public class FactureController {
         return dialog;
     }
 
-    private VBox champ(String libelle, javafx.scene.Node saisie) {
-        Label label = new Label(libelle);
-        label.getStyleClass().add("facture-field-label");
-        return new VBox(4, label, saisie);
-    }
-        /** Aligne plusieurs blocs sur une ligne ; chacun se partage la largeur. */
     private HBox rangee(Node... noeuds) {
-        HBox ligne = new HBox(10, noeuds);
+        HBox ligne = new HBox(14, noeuds);      // était 10
         for (Node n : noeuds) {
             HBox.setHgrow(n, Priority.ALWAYS);
         }
         return ligne;
+    }
+
+    private VBox champ(String libelle, javafx.scene.Node saisie) {
+        Label label = new Label(libelle);
+        label.getStyleClass().add("facture-field-label");
+        return new VBox(6, label, saisie);       // était 4
     }
 
     private Button bouton(String texte) {

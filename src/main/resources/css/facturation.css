@@ -267,3 +267,17 @@
     -fx-background-insets: 0;
     -fx-padding: 0;
 }
+/* Étiquette "FINANCE" au-dessus du titre */
+.facture-eyebrow {
+    -fx-font-size: 11px;
+    -fx-text-fill: #987246;
+}
+
+/* Boutons du tableau : un peu plus compacts pour en loger quatre */
+.facture-table .facture-action-button {
+    -fx-padding: 7px 10px;
+}
+
+.facture-action-button:disabled {
+    -fx-opacity: 0.4;
+}
