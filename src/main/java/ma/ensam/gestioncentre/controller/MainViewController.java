@@ -123,8 +123,18 @@ public class MainViewController {
 
     @FXML
     private void handleDashboard() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/dashboard.fxml")
+            );
+
+            Parent page = loader.load();
+            contentArea.getChildren().setAll(page);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         setActiveNavigation("Centre");
-        System.out.println("Dashboard selected");
     }
 
     @FXML
