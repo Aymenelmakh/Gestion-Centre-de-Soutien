@@ -16,6 +16,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
+import javafx.scene.control.Button;
 
 import ma.ensam.gestioncentre.model.AlerteAbsence;
 import ma.ensam.gestioncentre.model.CoursOption;
@@ -54,6 +55,10 @@ public class PresenceController {
     @FXML private TableColumn<LignePresence, String> prenomColumn;
     @FXML private TableColumn<LignePresence, Void> statutColumn;
     @FXML private TableColumn<LignePresence, Void> alerteColumn;
+    @FXML private Button toutPresentButton;
+    @FXML private Button enregistrerButton;
+
+    private boolean seanceAVenir = false;
 
     private final InscriptionService inscriptionService = new InscriptionService();
     private final PresenceService presenceService = new PresenceService();
@@ -126,6 +131,7 @@ public class PresenceController {
                     button.getStyleClass().addAll("statut-toggle", statut.name().toLowerCase());
                     button.setToggleGroup(group);
                     button.setSelected(saisies.get(eleveId) == statut);
+                    button.setDisable(seanceAVenir);
 
                     button.setOnAction(event -> {
                         if (button.isSelected()) {
@@ -240,6 +246,10 @@ public class PresenceController {
 
         Seance seance = seanceFilter.getValue();
         saisies.clear();
+        seanceAVenir = seance != null && seance.getDate().isAfter(LocalDate.now());
+        boolean saisieImpossible = seance == null || seanceAVenir;
+        toutPresentButton.setDisable(saisieImpossible);
+        enregistrerButton.setDisable(saisieImpossible);
 
         if (seance == null) {
             presenceTable.setItems(FXCollections.observableArrayList());
@@ -259,7 +269,8 @@ public class PresenceController {
             presenceTable.setItems(FXCollections.observableArrayList(lignes));
 
             int count = lignes.size();
-            countLabel.setText(count + (count <= 1 ? " élève" : " élèves"));
+            countLabel.setText(count + (count <= 1 ? " élève" : " élèves")
+                      + (seanceAVenir ? " · séance à venir : pointage impossible" : ""));
 
         } catch (IllegalArgumentException e) {
             CustomDialog.showInfo(owner(), "Action impossible", e.getMessage());
@@ -301,6 +312,9 @@ public class PresenceController {
 
     @FXML
     private void handleToutPresent() {
+        if (seanceAVenir) {
+            return;
+        }
         for (LignePresence ligne : presenceTable.getItems()) {
             saisies.put(ligne.eleve().getId(), StatutPresence.PRESENT);
         }

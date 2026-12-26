@@ -1,7 +1,6 @@
 package ma.ensam.gestioncentre.dao;
 
 import ma.ensam.gestioncentre.config.DatabaseConnection;
-import ma.ensam.gestioncentre.model.CoursOption;
 import ma.ensam.gestioncentre.model.Inscription;
 import ma.ensam.gestioncentre.model.StatutInscription;
 
@@ -134,33 +133,8 @@ public class InscriptionDAO {
         }
     }
 
-    // TODO : remplacer les deux lectures ci-dessous par CoursService (partie 3) une fois fusionnée.
 
-    public Integer findCapaciteMax(int coursId) throws SQLException {
-        return lireEntier("SELECT capacite_max FROM cours WHERE id = ?", coursId);
-    }
-
-    public Integer findEnseignantIdDuCours(int coursId) throws SQLException {
-        return lireEntier("SELECT enseignant_id FROM cours WHERE id = ?", coursId);
-    }
-
-    public List<CoursOption> findCoursOptions(Integer enseignantId) throws SQLException {
-        String sql = "SELECT id, intitule FROM cours"
-                + (enseignantId != null ? " WHERE enseignant_id = ?" : "") + " ORDER BY intitule";
-        List<CoursOption> liste = new ArrayList<>();
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            if (enseignantId != null) {
-                ps.setInt(1, enseignantId);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    liste.add(new CoursOption(rs.getInt("id"), rs.getString("intitule")));
-                }
-            }
-        }
-        return liste;
-    }
+    
 
     // ---------- helpers ----------
 
@@ -174,16 +148,6 @@ public class InscriptionDAO {
             }
         }
         return liste;
-    }
-
-    private Integer lireEntier(String sql, int param) throws SQLException {
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, param);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : null;
-            }
-        }
     }
 
     private Inscription map(ResultSet rs) throws SQLException {

@@ -34,10 +34,12 @@
             <Region HBox.hgrow="ALWAYS"/>
 
             <Button text="Tout marquer présent"
+                    fx:id="toutPresentButton"
                     onAction="#handleToutPresent"
                     styleClass="outline-button"/>
 
             <Button text="Enregistrer"
+                    fx:id="enregistrerButton"
                     onAction="#handleEnregistrer"
                     styleClass="primary-button"/>
         </HBox>
