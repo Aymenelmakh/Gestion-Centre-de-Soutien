@@ -1,68 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.scene.chart.PieChart?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
-
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="ma.ensam.gestioncentre.controller.DashboardController"
-      stylesheets="@../css/dashboard.css"
-      spacing="24"
-      styleClass="dashboard-page">
-
-    <HBox alignment="CENTER_LEFT" spacing="20" styleClass="dashboard-header">
-        <VBox spacing="5">
-            <Label text="PILOTAGE DU CENTRE" styleClass="dashboard-eyebrow"/>
-            <Label text="Tableau de bord" styleClass="dashboard-title"/>
-            <Label text="Suivez les principaux indicateurs de votre centre."
-                   styleClass="dashboard-description"/>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<?import ma.ensam.gestioncentre.ui.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="ma.ensam.gestioncentre.controller.DashboardController"
+      stylesheets="@../css/dashboard.css" spacing="16" styleClass="dashboard-page">
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <VBox spacing="7" HBox.hgrow="ALWAYS">
+            <Label fx:id="welcome" text="Bienvenue" styleClass="dashboard-title"/>
+            <Label fx:id="date" styleClass="caption"/>
         </VBox>
-
-        <Region HBox.hgrow="ALWAYS"/>
-
-        <Button text="Actualiser"
-                onAction="#handleRefresh"
-                styleClass="dashboard-secondary-button"/>
+        <ProgressIndicator fx:id="busy" maxWidth="20" maxHeight="20"/>
+        <Label fx:id="statusLabel" text="Chargement…" wrapText="true" maxWidth="205"/>
+        <Button fx:id="refreshButton" text="Actualiser" onAction="#handleRefresh" styleClass="outline-button">
+            <graphic><AtelierIcon name="refresh"/></graphic>
+        </Button>
+        <Photo source="img_1" prefWidth="220" prefHeight="102"/>
     </HBox>
-
+    <HBox fx:id="metrics" spacing="12">
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="metric, metric-0" prefWidth="152" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="marker"><AtelierIcon name="users"/></StackPane>
+            <VBox spacing="2"><Label fx:id="students" text="…" styleClass="number" wrapText="true"/><Label text="Élèves"/></VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="metric, metric-1" prefWidth="152" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="marker"><AtelierIcon name="user"/></StackPane>
+            <VBox spacing="2"><Label fx:id="teachers" text="…" styleClass="number" wrapText="true"/><Label text="Enseignants"/></VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="metric, metric-2" prefWidth="152" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="marker"><AtelierIcon name="book"/></StackPane>
+            <VBox spacing="2"><Label fx:id="courses" text="…" styleClass="number" wrapText="true"/><Label text="Cours"/></VBox>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="metric, metric-3" prefWidth="240" HBox.hgrow="ALWAYS">
+            <StackPane styleClass="marker"><AtelierIcon name="credit"/></StackPane>
+            <VBox spacing="2"><Label fx:id="totalPaymentsLabel" text="…" styleClass="number" wrapText="true"/><Label text="Total encaissé · MAD"/></VBox>
+        </HBox>
+    </HBox>
     <HBox spacing="16">
-        <VBox HBox.hgrow="ALWAYS" spacing="10" styleClass="dashboard-kpi-card">
-            <Label text="Total des paiements" styleClass="dashboard-kpi-label"/>
-            <Label fx:id="totalPaymentsLabel" text="—" styleClass="dashboard-kpi-value"/>
-            <Label text="Montant encaissé" styleClass="dashboard-caption"/>
+        <VBox HBox.hgrow="ALWAYS" minWidth="355" prefWidth="500" spacing="10" styleClass="sheet">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Évolution des inscriptions" styleClass="section-heading"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="export" text="CSV" disable="true" onAction="#exportReport" styleClass="outline-button">
+                    <tooltip><Tooltip text="Exporter les indicateurs et les inscriptions"/></tooltip>
+                </Button>
+            </HBox>
+            <Label fx:id="trendCaption" wrapText="true" styleClass="caption"/>
+            <Label fx:id="chartState" text="Chargement des inscriptions…" maxWidth="Infinity" wrapText="true" styleClass="chart-state" VBox.vgrow="ALWAYS"/>
+            <AreaChart fx:id="trend" visible="false" managed="false" legendVisible="false" animated="false" verticalGridLinesVisible="false"
+                       prefHeight="218" minHeight="170" minWidth="0" VBox.vgrow="ALWAYS">
+                <xAxis><CategoryAxis animated="false"/></xAxis>
+                <yAxis><NumberAxis animated="false" minorTickVisible="false" autoRanging="false" lowerBound="0" upperBound="5" tickUnit="1"/></yAxis>
+            </AreaChart>
         </VBox>
-
-        <VBox HBox.hgrow="ALWAYS" spacing="10" styleClass="dashboard-kpi-card">
-            <Label text="Taux d’assiduité" styleClass="dashboard-kpi-label"/>
-            <Label fx:id="attendanceRateLabel" text="—" styleClass="dashboard-kpi-value"/>
-            <Label text="Depuis le début du mois" styleClass="dashboard-caption"/>
-        </VBox>
-
-        <VBox HBox.hgrow="ALWAYS" spacing="10" styleClass="dashboard-kpi-card">
-            <Label text="Occupation des salles" styleClass="dashboard-kpi-label"/>
-            <Label fx:id="roomOccupancyRateLabel" text="—" styleClass="dashboard-kpi-value"/>
-            <Label text="Places inscrites / capacité planifiée"
-                   styleClass="dashboard-caption"/>
+        <VBox spacing="10" prefWidth="368" minWidth="301" styleClass="sheet">
+            <Label text="Prochaines séances" styleClass="section-heading"/>
+            <VBox fx:id="upcoming" spacing="5" VBox.vgrow="ALWAYS"/>
+            <Hyperlink text="Ouvrir le planning" fx:id="planning"/>
         </VBox>
     </HBox>
-
     <HBox spacing="16">
-        <VBox HBox.hgrow="ALWAYS" spacing="12" styleClass="dashboard-chart-card">
-            <Label text="Assiduité du mois" styleClass="dashboard-chart-title"/>
-            <PieChart fx:id="attendanceChart"
-                      prefHeight="300"
-                      VBox.vgrow="ALWAYS"/>
+        <VBox spacing="10" HBox.hgrow="ALWAYS" prefWidth="500" styleClass="sheet">
+            <Label text="Séances récentes" styleClass="section-heading"/>
+            <VBox fx:id="recent" spacing="5"/>
         </VBox>
-
-        <VBox HBox.hgrow="ALWAYS" spacing="12" styleClass="dashboard-chart-card">
-            <Label text="Occupation des salles" styleClass="dashboard-chart-title"/>
-            <PieChart fx:id="roomOccupancyChart"
-                      prefHeight="300"
-                      VBox.vgrow="ALWAYS"/>
+        <VBox spacing="8" prefWidth="368" minWidth="301" styleClass="sheet, rates">
+            <Label styleClass="section-heading" text="Assiduité et capacité"/>
+            <HBox><Label text="Assiduité du mois"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="attendanceRateLabel" text="…"/></HBox>
+            <ProgressBar fx:id="attendanceBar" progress="0" maxWidth="Infinity" accessibleText="Assiduité du mois"/>
+            <Label fx:id="attendanceNote" styleClass="caption" wrapText="true"/>
+            <HBox><Label text="Occupation des salles"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="roomOccupancyRateLabel" text="…"/></HBox>
+            <ProgressBar fx:id="occupancyBar" progress="0" maxWidth="Infinity" accessibleText="Occupation des salles"/>
+            <Label fx:id="roomNote" wrapText="true" styleClass="caption"/>
         </VBox>
     </HBox>
 </VBox>

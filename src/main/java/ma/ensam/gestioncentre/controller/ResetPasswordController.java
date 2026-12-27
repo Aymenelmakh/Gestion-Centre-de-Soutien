@@ -9,7 +9,6 @@ import javafx.stage.Stage;
 
 import ma.ensam.gestioncentre.service.UserManagementService;
 
-import java.sql.SQLException;
 
 public class ResetPasswordController {
 
@@ -40,33 +39,25 @@ public class ResetPasswordController {
     @FXML
     private void handleReset() {
 
-        try {
+        var passwordFieldValue = passwordField.getText();
+        var confirmPasswordFieldValue = confirmPasswordField.getText();
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
 
             userManagementService.resetPassword(
                     userId,
-                    passwordField.getText(),
-                    confirmPasswordField.getText()
+                    passwordFieldValue,
+                    confirmPasswordFieldValue
             );
+        }, () -> {
             resetSuccessful = true;
             closeDialog();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de la réinitialisation."
-            );
-        }
+        });
     }
 
     private void closeDialog() {
         Stage stage = (Stage) resetButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     public boolean isResetSuccessful() {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -15,33 +16,32 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.CoursController"
       stylesheets="@../css/eleves.css"
-      spacing="25"
+      spacing="20"
       styleClass="admin-page, eleve-page">
 
     <VBox spacing="8">
-        <Label text="ENSEIGNEMENT" styleClass="eyebrow"/>
+        <VBox spacing="5">
+            <Label text="Cours" styleClass="welcome-title"/>
+            <Label text="Consultez et gérez les cours proposés par le centre."
+                   wrapText="true" styleClass="welcome-description"/>
+        </VBox>
 
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <VBox spacing="5">
-                <Label text="Gestion des cours" styleClass="welcome-title"/>
-                <Label text="Consultez et gérez les cours proposés par le centre."
-                       styleClass="welcome-description"/>
-            </VBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
 
             <Button text="Gérer les matières"
                     onAction="#handleOpenMatieres"
-                    styleClass="primary-button"/>
+                    styleClass="outline-button"/>
 
             <Button text="Gérer les enseignants"
                     onAction="#handleOpenEnseignants"
-                    styleClass="primary-button"/>
+                    styleClass="outline-button"/>
 
-            <Button text="+ Ajouter un cours"
+            <Button text="Ajouter un cours"
                     fx:id="addCoursButton"
                     onAction="#handleAddCours"
-                    styleClass="primary-button"/>
+                    styleClass="primary-button">
+                <graphic><AtelierIcon name="plus"/></graphic>
+            </Button>
         </HBox>
     </VBox>
 
@@ -55,21 +55,21 @@
 
         <HBox spacing="15" alignment="BOTTOM_LEFT" styleClass="filter-bar">
             <VBox spacing="5">
-                <Label text="Rechercher" styleClass="filter-label"/>
+                <Label text="Rechercher" labelFor="${searchField}" styleClass="filter-label"/>
                 <TextField fx:id="searchField"
                            promptText="Intitulé, matière ou enseignant"
                            styleClass="search-field"/>
             </VBox>
 
             <VBox spacing="5">
-                <Label text="Matière" styleClass="filter-label"/>
+                <Label text="Matière" labelFor="${matiereFilter}" styleClass="filter-label"/>
                 <ComboBox fx:id="matiereFilter"
                           prefWidth="220"
                           styleClass="filter-combo"/>
             </VBox>
 
             <VBox spacing="5">
-                <Label text="Enseignant" styleClass="filter-label"/>
+                <Label text="Enseignant" labelFor="${enseignantFilter}" styleClass="filter-label"/>
                 <ComboBox fx:id="enseignantFilter"
                           prefWidth="220"
                           styleClass="filter-combo"/>
@@ -89,7 +89,7 @@
                 <TableColumn fx:id="intituleColumn" text="Cours" prefWidth="260"/>
                 <TableColumn fx:id="matiereColumn" text="Matière" prefWidth="170"/>
                 <TableColumn fx:id="enseignantColumn" text="Enseignant" prefWidth="170"/>
-                <TableColumn fx:id="capaciteColumn" text="Capacité" prefWidth="90"/>
+                <TableColumn fx:id="capaciteColumn" text="Capacité" minWidth="95" prefWidth="90"/>
                 <TableColumn fx:id="tarifColumn" text="Tarif" prefWidth="100"/>
                 <TableColumn fx:id="actionsColumn" text="Actions" prefWidth="220"/>
             </columns>

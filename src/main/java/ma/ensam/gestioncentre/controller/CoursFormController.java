@@ -1,5 +1,6 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -17,8 +18,6 @@ import ma.ensam.gestioncentre.service.EnseignantService;
 import ma.ensam.gestioncentre.service.MatiereService;
 
 import java.math.BigDecimal;
-import java.sql.SQLException;
-import java.util.List;
 
 public class CoursFormController {
 
@@ -49,20 +48,19 @@ public class CoursFormController {
     @FXML
     public void initialize() {
 
-        try {
-            matiereCombo.setItems(
-                    FXCollections.observableArrayList(matiereService.findAll())
-            );
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Impossible de charger les matières.");
-        }
+        new UiJob().read(matiereCombo, matiereService::findAll, rows -> {
+            matiereCombo.getItems().setAll(rows);
+            if (cours != null) rows.stream().filter(m -> m.getId() == cours.getMatiereId())
+                    .findFirst().ifPresent(matiereCombo::setValue);
+        }, error -> messageLabel.setText("Impossible de charger les matières."));
 
         // Seuls les enseignants qui enseignent la matière choisie sont proposés
         matiereCombo.valueProperty().addListener(
                 (observable, oldValue, newValue) -> loadEnseignants(newValue)
         );
     }
+
+    private final UiJob choices = new UiJob();
 
     private void loadEnseignants(Matiere matiere) {
 
@@ -74,11 +72,13 @@ public class CoursFormController {
             return;
         }
 
-        try {
-            List<Enseignant> enseignants = enseignantService.findByMatiere(matiere.getId());
-
-            enseignantCombo.setItems(FXCollections.observableArrayList(enseignants));
-
+        choices.read(enseignantCombo, () -> enseignantService.findByMatiere(matiere.getId()), enseignants -> {
+            if (matiere != matiereCombo.getValue()) return;
+            enseignantCombo.getItems().setAll(enseignants);
+            if (cours != null && matiere.getId() == cours.getMatiereId()) {
+                enseignants.stream().filter(e -> e.getId() == cours.getEnseignantId())
+                        .findFirst().ifPresent(enseignantCombo::setValue);
+            }
             if (enseignants.isEmpty()) {
                 messageLabel.setText(
                         "Aucun enseignant n'enseigne cette matière. "
@@ -86,10 +86,7 @@ public class CoursFormController {
                 );
             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Impossible de charger les enseignants.");
-        }
+        }, error -> messageLabel.setText("Impossible de charger les enseignants."));
     }
 
     /** Appelé par CoursController juste après le chargement du formulaire. */
@@ -105,17 +102,6 @@ public class CoursFormController {
 
             intituleField.setText(cours.getIntitule());
 
-            // Le choix de la matière remplit la liste des enseignants
-            matiereCombo.getItems().stream()
-                    .filter(m -> m.getId() == cours.getMatiereId())
-                    .findFirst()
-                    .ifPresent(matiereCombo::setValue);
-
-            enseignantCombo.getItems().stream()
-                    .filter(e -> e.getId() == cours.getEnseignantId())
-                    .findFirst()
-                    .ifPresent(enseignantCombo::setValue);
-
             capaciteField.setText(String.valueOf(cours.getCapaciteMax()));
             tarifField.setText(cours.getTarif().toPlainString());
         }
@@ -124,7 +110,7 @@ public class CoursFormController {
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
@@ -159,11 +145,13 @@ public class CoursFormController {
             return;
         }
 
-        try {
+        var intituleFieldValue = intituleField.getText();
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
             if (cours == null) {
                 coursService.createCours(
                         currentUser,
-                        intituleField.getText(),
+                        intituleFieldValue,
                         matiere.getId(),
                         enseignant.getId(),
                         capacite,
@@ -173,28 +161,13 @@ public class CoursFormController {
                 coursService.updateCours(
                         currentUser,
                         cours.getId(),
-                        intituleField.getText(),
+                        intituleFieldValue,
                         matiere.getId(),
                         enseignant.getId(),
                         capacite,
                         tarif
                 );
             }
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de l'enregistrement."
-            );
-        }
+        }, this::handleCancel);
     }
 }

@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.List;
 
 public class DashboardService {
 
@@ -18,6 +19,15 @@ public class DashboardService {
 
     public DashboardService(DashboardDAO dashboardDAO) {
         this.dashboardDAO = Objects.requireNonNull(dashboardDAO);
+    }
+
+    public record Snapshot(DashboardStats stats, List<DashboardDAO.Session> next,
+                           List<DashboardDAO.Session> past, DashboardDAO.Activity activity, LocalDate date) {}
+
+    public Snapshot loadOverview() throws SQLException {
+        LocalDate today = LocalDate.now();
+        return new Snapshot(loadDashboardStats(today.withDayOfMonth(1), today),
+                dashboardDAO.findSessions(true), dashboardDAO.findSessions(false), dashboardDAO.activity(today), today);
     }
 
     public DashboardStats loadDashboardStats() throws SQLException {

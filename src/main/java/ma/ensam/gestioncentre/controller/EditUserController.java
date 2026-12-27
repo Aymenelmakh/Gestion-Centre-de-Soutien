@@ -11,7 +11,6 @@ import javafx.stage.Stage;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.UserManagementService;
 
-import java.sql.SQLException;
 
 public class EditUserController {
 
@@ -62,36 +61,27 @@ public class EditUserController {
     @FXML
     private void handleSave() {
 
-        try {
+        var nameFieldValue = nameField.getText();
+        var loginFieldValue = loginField.getText();
+        var emailFieldValue = emailField.getText();
+        var roleComboBoxValue = roleComboBox.getValue();
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
 
             userManagementService.updateUser(
                     user.getId(),
                     currentAdminId,
-                    nameField.getText(),
-                    loginField.getText(),
-                    emailField.getText(),
-                    roleComboBox.getValue()
+                    nameFieldValue,
+                    loginFieldValue,
+                    emailFieldValue,
+                    roleComboBoxValue
             );
-
-            closeDialog();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de la modification."
-            );
-        }
+        }, this::handleCancel);
     }
 
     private void closeDialog() {
         Stage stage = (Stage) saveButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     public void setCurrentAdminId(int currentAdminId) {

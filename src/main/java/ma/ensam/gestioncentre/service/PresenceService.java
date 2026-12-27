@@ -4,8 +4,6 @@ import ma.ensam.gestioncentre.dao.InscriptionDAO;
 import ma.ensam.gestioncentre.dao.PresenceDAO;
 import ma.ensam.gestioncentre.dao.SeanceDAO;
 import ma.ensam.gestioncentre.model.AlerteAbsence;
-import ma.ensam.gestioncentre.model.Eleve;
-import ma.ensam.gestioncentre.model.Inscription;
 import ma.ensam.gestioncentre.model.LignePresence;
 import ma.ensam.gestioncentre.model.Seance;
 import ma.ensam.gestioncentre.model.StatutPresence;
@@ -13,7 +11,6 @@ import ma.ensam.gestioncentre.model.User;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +25,7 @@ public class PresenceService {
     private final SeanceDAO seanceDAO = new SeanceDAO();
     private final PresenceDAO presenceDAO = new PresenceDAO();
     private final InscriptionDAO inscriptionDAO = new InscriptionDAO();
-    private final EleveService eleveService = new EleveService();
+
 
     /** Génère les séances d'un créneau sur une période. Retourne le nombre de séances créées. */
     public int genererSeances(User user, int creneauId, LocalDate debut, LocalDate fin) throws SQLException {
@@ -75,12 +72,7 @@ public class PresenceService {
     /** Feuille de présence : un élève inscrit par ligne, statut null s'il n'est pas encore saisi. */
     public List<LignePresence> listerFeuille(User user, int seanceId) throws SQLException {
         int coursId = verifierAccesSeance(user, seanceId);
-        Map<Integer, StatutPresence> saisies = presenceDAO.findBySeance(seanceId);
-        List<LignePresence> lignes = new ArrayList<>();
-        for (Inscription i : inscriptionDAO.findByCours(coursId, true)) {
-            lignes.add(new LignePresence(chargerEleve(i.getEleveId()), saisies.get(i.getEleveId())));
-        }
-        return lignes;
+        return presenceDAO.roster(coursId, seanceId);
     }
 
     public void saisirPresences(User user, int seanceId, Map<Integer, StatutPresence> presences) throws SQLException {
@@ -93,8 +85,8 @@ public class PresenceService {
             throw new IllegalArgumentException("Aucune présence à enregistrer.");
         }
         Set<Integer> inscrits = new HashSet<>();
-        for (Inscription i : inscriptionDAO.findByCours(coursId, true)) {
-            inscrits.add(i.getEleveId());
+        for (LignePresence line : presenceDAO.roster(coursId, seanceId)) {
+            inscrits.add(line.eleve().getId());
         }
         for (Map.Entry<Integer, StatutPresence> e : presences.entrySet()) {
             if (e.getValue() == null) {
@@ -133,6 +125,11 @@ public class PresenceService {
         return presenceDAO.findAlertes(seuil);
     }
 
+    public List<AlerteAbsence> alertesCours(User user, int course) throws SQLException {
+        verifierAccesCours(user, course);
+        return presenceDAO.findAlertes(SEUIL_ABSENCES_DEFAUT, course);
+    }
+
     // ---------- droits ----------
 
     private void verifierAdminOuSecretaire(User user) {
@@ -169,9 +166,8 @@ public class PresenceService {
         return coursId;
     }
 
-    /** Seul point de contact avec la partie 2 : à adapter si EleveService.findById change de signature. */
-    private Eleve chargerEleve(int eleveId) throws SQLException {
-        return eleveService.findById(eleveId)
-            .orElseThrow(() -> new IllegalArgumentException("Élève introuvable : " + eleveId));
+    public List<SeanceDAO.Slot> slots(User user, int course) throws SQLException {
+        verifierAccesCours(user, course);
+        return seanceDAO.slots(course);
     }
 }

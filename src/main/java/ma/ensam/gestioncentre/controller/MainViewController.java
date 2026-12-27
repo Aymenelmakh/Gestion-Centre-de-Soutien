@@ -1,71 +1,159 @@
 package ma.ensam.gestioncentre.controller;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.scene.text.Font;
-import ma.ensam.gestioncentre.model.User;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.stage.Stage;
-import java.io.IOException;
-import javafx.scene.control.Button;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.HBox;
-import ma.ensam.gestioncentre.controller.AdminManagementController;
+import javafx.stage.Stage;
+import ma.ensam.gestioncentre.model.User;
+import ma.ensam.gestioncentre.ui.*;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
 
 public class MainViewController {
+    static { AtelierFonts.load(); }
 
-    // Same fonts as the login screen, so this view also works if opened on its own.
-    static {
-        for (String file : new String[]{
-                "WorkSans-Regular.ttf", "WorkSans-Bold.ttf",
-                "Fraunces-Regular.ttf", "Fraunces-Bold.ttf",
-                "FrauncesDisplay-Regular.ttf"}) {
-            Font.loadFont(MainViewController.class.getResourceAsStream("/fonts/" + file), 12);
-        }
+    @FXML private Label userLoginLabel, userRoleLabel, userInitialsLabel, brand;
+    @FXML private Button administrationButton, financeButton, logout;
+    @FXML private VBox contentArea, navigationBar, rail;
+    @FXML private ScrollPane viewport;
+    @FXML private CheckBox reduce;
+    @FXML private TextField finder;
+    private List<Button> pages;
+    private User currentUser;
+    private PresenceController attendance;
+    private boolean compact;
+    private boolean narrow;
+
+    @FXML private void initialize() {
+        javafx.event.EventHandler<javafx.stage.WindowEvent> guard = event -> {
+            if (attendance != null && !attendance.canLeave()) event.consume();
+        };
+        var close = javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST;
+        contentArea.sceneProperty().flatMap(Scene::windowProperty).addListener((o, old, window) -> {
+            if (old != null) old.removeEventFilter(close, guard);
+            if (window != null) window.addEventFilter(close, guard);
+        });
+        pages = navigationBar.getChildren().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
+        reduce.setSelected(AtelierMotion.reduced());
+        reduce.setDisable(Boolean.getBoolean("atelier.reduceMotion"));
+        reduce.setOnAction(e -> AtelierMotion.setReduced(reduce.isSelected()));
+        finder.textProperty().addListener(o -> filter());
+        rail.sceneProperty().flatMap(Scene::widthProperty).subscribe(width -> {
+            if (width == null || width.doubleValue() <= 0) return;
+            boolean next = width.doubleValue() < 1140;
+            if (narrow != next) {
+                narrow = next;
+                resize(narrow);
+            }
+        });
+        AtelierMotion.install(rail.getParent());
     }
 
-    @FXML
-    private Label userLoginLabel;
+    private void filter() {
+        String term = fold(finder.getText());
+        for (Button b : pages) {
+            boolean show = allowed(b) && fold(b.getText()).contains(term);
+            b.setVisible(show);
+            b.setManaged(show);
+        }
+        finder.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("empty-result"),
+                pages.stream().noneMatch(Button::isVisible));
+    }
 
-    @FXML
-    private Label userRoleLabel;
+    private static String fold(String value) {
+        return java.text.Normalizer.normalize(value.trim().toLowerCase(Locale.FRENCH),
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+    }
 
-    @FXML
-    private Label userInitialsLabel;
+    private boolean allowed(Button b) {
+        if (currentUser == null) return false;
+        boolean admin = "ADMIN".equals(currentUser.getRole());
+        if (b == administrationButton) return admin;
+        return b != financeButton || admin || "SECRETAIRE".equals(currentUser.getRole());
+    }
 
-    @FXML
-    private Button administrationButton;
+    @FXML private void findModule() {
+        pages.stream().filter(Button::isVisible).findFirst().ifPresent(Button::fire);
+    }
 
-    @FXML
-    private VBox contentArea;
+    @FXML private void toggleRail() {
+        resize(!compact);
+        AtelierMotion.reveal(navigationBar);
+    }
 
-    @FXML
-    private HBox navigationBar;
-
-    private User currentUser;
-
-    @FXML
-    private void initialize() {
-        setActiveNavigation("Centre");
+    private void resize(boolean small) {
+        compact = small;
+        brand.setVisible(!small);
+        brand.setManaged(!small);
+        rail.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("compact"), small);
+        java.util.stream.Stream.concat(pages.stream(), java.util.stream.Stream.of(logout)).forEach(b -> {
+            b.setContentDisplay(small ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT);
+            b.setTooltip(small ? new Tooltip(b.getText()) : null);
+            b.setAccessibleText(b.getText());
+        });
     }
 
     public void setUser(User user) {
-        this.currentUser = user;
-
-        userLoginLabel.setText(user.getLogin());
-        userRoleLabel.setText(letterSpaced(user.getRole().toUpperCase()));
-        userInitialsLabel.setText(initialsOf(user.getLogin()));
-
-        // Only administrators can see the Administration tab.
-        administrationButton.setVisible("ADMIN".equals(user.getRole()));
-        administrationButton.setManaged("ADMIN".equals(user.getRole()));
+        currentUser = user;
+        String name = user.getNom() == null || user.getNom().isBlank() ? user.getLogin() : user.getNom();
+        userLoginLabel.setText(name);
+        userRoleLabel.setText(switch (user.getRole()) {
+            case "ADMIN" -> "Administrateur";
+            case "SECRETAIRE" -> "Secrétariat";
+            default -> "Enseignant";
+        });
+        userInitialsLabel.setText(initialsOf(name));
+        filter();
+        handleDashboard();
     }
 
-    /** JavaFX CSS has no letter-spacing, so thin spaces are inserted between characters. */
-    private static String letterSpaced(String text) {
-        return String.join("\u2009", text.split(""));
+    private void handleDashboard() { open("dashboard"); }
+
+    @FXML private void navigate(ActionEvent event) {
+        open((String) ((Button)event.getSource()).getUserData());
+    }
+
+    void open(String file) {
+        Button link = pages.stream().filter(b -> file.equals(b.getUserData())).findFirst().orElseThrow();
+        if (!allowed(link) || (attendance != null && !attendance.canLeave())) return;
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/" + file + ".fxml"));
+            Parent page = loader.load();
+            switch ((Object) loader.getController()) {
+                case DashboardController c -> c.configure(currentUser, () -> {
+                    open("salles-emploi-view");
+                    if (contentArea.lookup("#seancesTabButton") instanceof Button tab) tab.fire();
+                });
+                case EleveController c -> c.setCurrentUser(currentUser);
+                case ParentController c -> c.setCurrentUser(currentUser);
+                case EnseignantController c -> c.setCurrentUser(currentUser);
+                case MatiereController c -> c.setCurrentUser(currentUser);
+                case CoursController c -> c.setCurrentUser(currentUser);
+                case SallesEmploiController c -> c.setCurrentUser(currentUser);
+                case InscriptionController c -> c.setCurrentUser(currentUser);
+                case PresenceController c -> c.setCurrentUser(currentUser);
+                case FactureController c -> c.setCurrentUser(currentUser);
+                case AdminManagementController c -> c.setCurrentAdmin(currentUser);
+                default -> throw new IllegalArgumentException(file);
+            }
+            attendance = loader.getController() instanceof PresenceController c ? c : null;
+            page.getProperties().put("router", this);
+            contentArea.getChildren().setAll(page);
+            viewport.setVvalue(0);
+            finder.clear();
+            pages.forEach(b -> b.getStyleClass().remove("active"));
+            link.getStyleClass().add("active");
+            AtelierMotion.reveal(page);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            new AtelierAlert(Alert.AlertType.ERROR, "Impossible d’ouvrir " + link.getText()).show();
+        }
     }
 
     /** "aymen.belkacem" or "Dr. Aymen Belkacem" -> "AB"; a single word -> its first letters. */
@@ -96,6 +184,7 @@ public class MainViewController {
 
     @FXML
     private void handleLogout() {
+        if (attendance != null && !attendance.canLeave()) return;
         try {
             // Load the login interface
             FXMLLoader loader = new FXMLLoader(
@@ -115,193 +204,8 @@ public class MainViewController {
 
             stage.setTitle("Centre de Soutien - Connexion");
             stage.centerOnScreen();
-
         } catch (IOException e) {
             e.printStackTrace();
-        }
-    }
-
-    @FXML
-    private void handleDashboard() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/dashboard.fxml")
-            );
-
-            Parent page = loader.load();
-            contentArea.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        setActiveNavigation("Centre");
-    }
-
-    @FXML
-    private void handleStudents() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/eleves-view.fxml")
-            );
-
-            Parent page = loader.load();
-            EleveController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        setActiveNavigation("Pédagogie");
-        System.out.println("Students selected");
-    }
-
-    @FXML
-    private void handlePlanning() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/salles-emploi-view.fxml")
-            );
-
-            Parent page = loader.load();
-            SallesEmploiController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-            setActiveNavigation("Organisation");
-            System.out.println("Planning selected");
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    // ---- PARTIE 6 : Facturation (onglet Finance) ----
-    @FXML
-    private void handleBilling() {
-
-        // Finance réservée à ADMIN et SECRETAIRE (le service revérifie aussi)
-        if (currentUser == null
-                || (!"ADMIN".equals(currentUser.getRole())
-                && !"SECRETAIRE".equals(currentUser.getRole()))) {
-            return;
-        }
-
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/factures-view.fxml")
-            );
-
-            Parent page = loader.load();
-            FactureController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        setActiveNavigation("Finance");
-    }
-
-    @FXML
-    private void handleTeachers() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/matieres-view.fxml")
-            );
-
-            Parent page = loader.load();
-            MatiereController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-            setActiveNavigation("Enseignement");
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    @FXML
-    private void handleCourses() {
-        System.out.println("Courses selected");
-    }
-
-    @FXML
-    private void handleEnrollments() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/inscriptions-view.fxml")
-            );
-
-            Parent page = loader.load();
-            InscriptionController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        setActiveNavigation("Inscriptions");
-    }
-
-    @FXML
-    private void handleAttendance() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/presences-view.fxml")
-            );
-
-            Parent page = loader.load();
-            PresenceController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        setActiveNavigation("Présences");
-    }
-
-
-    @FXML
-    private void handleAdministration() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/admin-management.fxml")
-            );
-
-            Parent page = loader.load();
-            AdminManagementController controller = loader.getController();
-            controller.setCurrentAdmin(currentUser);
-
-            contentArea.getChildren().setAll(page);
-
-            setActiveNavigation("Administration");
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void setActiveNavigation(String selectedSection) {
-
-        for (javafx.scene.Node node : navigationBar.getChildren()) {
-
-            if (node instanceof Button button) {
-
-                button.getStyleClass().remove("active");
-
-                if (button.getText().equals(selectedSection)) {
-                    button.getStyleClass().add("active");
-                }
-            }
         }
     }
 }

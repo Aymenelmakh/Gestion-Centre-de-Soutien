@@ -1,6 +1,8 @@
 
 package ma.ensam.gestioncentre.util;
 
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -29,8 +31,8 @@ public class CustomDialog {
         dialogPane.setGraphic(null);
         dialogPane.getStyleClass().add("custom-dialog");
 
-        Label icon = new Label("i");
-        icon.getStyleClass().add("dialog-icon");
+        AtelierIcon icon = new AtelierIcon();
+        icon.setName("info");
 
         Label heading = new Label(title);
         heading.getStyleClass().add("dialog-title");
@@ -40,7 +42,7 @@ public class CustomDialog {
         description.setWrapText(true);
 
         VBox content = new VBox(12, icon, heading, description);
-        content.setAlignment(Pos.CENTER);
+        content.setAlignment(Pos.CENTER_LEFT);
         content.setPadding(new Insets(25));
         content.getStyleClass().add("dialog-content");
 
@@ -54,6 +56,7 @@ public class CustomDialog {
                 CustomDialog.class.getResource("/css/dialog.css").toExternalForm()
         );
 
+        dialog.setOnShown(e -> AtelierMotion.openDialog(content));
         dialog.showAndWait();
     }
 }

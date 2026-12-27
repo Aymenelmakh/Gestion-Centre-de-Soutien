@@ -13,7 +13,7 @@
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.AddUserController"
-      spacing="18"
+      spacing="12"
       prefWidth="480"
       styleClass="add-user-dialog">
 
@@ -25,41 +25,41 @@
                styleClass="dialog-title"/>
 
         <Label text="Renseignez les informations du nouveau compte."
-               styleClass="dialog-description"/>
+               wrapText="true" styleClass="dialog-description"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Nom complet"/>
+        <Label text="Nom complet" labelFor="${nameField}"/>
         <TextField fx:id="nameField"
                    promptText="Ex. Ahmed Benali"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Nom d'utilisateur"/>
+        <Label text="Nom d'utilisateur" labelFor="${loginField}"/>
         <TextField fx:id="loginField"
                    promptText="Ex. ahmed.benali"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Adresse email"/>
+        <Label text="Adresse email" labelFor="${emailField}"/>
         <TextField fx:id="emailField"
                    promptText="Ex. ahmed@email.com"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Mot de passe"/>
+        <Label text="Mot de passe" labelFor="${passwordField}"/>
         <PasswordField fx:id="passwordField"
                        promptText="Minimum 8 caractères"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Confirmer le mot de passe"/>
+        <Label text="Confirmer le mot de passe" labelFor="${confirmPasswordField}"/>
         <PasswordField fx:id="confirmPasswordField"
                        promptText="Confirmez le mot de passe"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Rôle"/>
+        <Label text="Rôle" labelFor="${roleComboBox}"/>
         <ComboBox fx:id="roleComboBox"
                   promptText="Sélectionnez un rôle"
                   maxWidth="Infinity"/>
@@ -72,7 +72,7 @@
     <HBox alignment="CENTER_RIGHT" spacing="10">
         <Region HBox.hgrow="ALWAYS"/>
 
-        <Button text="Annuler"
+        <Button cancelButton="true" text="Annuler"
                 fx:id="cancelButton"
                 onAction="#handleCancel"
                 styleClass="secondary-button"/>

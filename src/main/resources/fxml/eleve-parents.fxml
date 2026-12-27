@@ -67,7 +67,7 @@
     <!-- Ajout (ADMIN et SECRETAIRE uniquement) -->
     <VBox fx:id="writePane" spacing="12">
 
-        <Label text="Lier un parent existant"
+        <Label text="Lier un parent existant" labelFor="${parentCombo}"
                styleClass="section-title"/>
 
         <HBox spacing="10" alignment="CENTER_LEFT">
@@ -82,14 +82,20 @@
         <Label text="Ou créer un nouveau parent"
                styleClass="section-title"/>
 
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <TextField fx:id="newNomField"
+        <HBox spacing="10" alignment="BOTTOM_LEFT">
+            <VBox spacing="4">
+                <Label text="Nom complet" labelFor="${newNomField}"/>
+                <TextField fx:id="newNomField"
                        promptText="Nom complet"
                        prefWidth="260"/>
+            </VBox>
 
-            <TextField fx:id="newTelephoneField"
+            <VBox spacing="4">
+                <Label text="Téléphone" labelFor="${newTelephoneField}"/>
+                <TextField fx:id="newTelephoneField"
                        promptText="Téléphone (0612345678)"
                        prefWidth="220"/>
+            </VBox>
 
             <Button text="Créer et lier"
                     onAction="#handleCreateAndLink"
@@ -108,7 +114,7 @@
     <HBox alignment="CENTER_RIGHT">
         <Region HBox.hgrow="ALWAYS"/>
 
-        <Button text="Fermer"
+        <Button cancelButton="true" text="Fermer"
                 fx:id="closeButton"
                 onAction="#handleClose"
                 styleClass="secondary-button"/>

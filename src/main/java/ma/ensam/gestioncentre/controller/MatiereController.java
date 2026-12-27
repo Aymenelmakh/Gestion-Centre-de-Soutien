@@ -1,4 +1,8 @@
 package ma.ensam.gestioncentre.controller;
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -18,17 +22,13 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 import ma.ensam.gestioncentre.model.Matiere;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.MatiereService;
-import ma.ensam.gestioncentre.util.CustomDialog;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.List;
 import java.util.Optional;
 
 public class MatiereController {
@@ -84,8 +84,8 @@ public class MatiereController {
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
 
-            private final Button editButton = new Button("Modifier");
-            private final Button deleteButton = new Button("Supprimer");
+            private final Button editButton = AtelierIcon.action("edit", "Modifier");
+            private final Button deleteButton = AtelierIcon.action("trash", "Supprimer");
 
             {
                 editButton.getStyleClass().add("edit-button");
@@ -117,46 +117,21 @@ public class MatiereController {
         });
     }
 
+    private final UiJob results = new UiJob();
+
     private void loadMatieres() {
-
-        try {
-            List<Matiere> matieres = matiereService.search(searchField.getText());
-
-            matieresTable.setItems(
-                    FXCollections.observableArrayList(matieres)
-            );
-
-            int count = matieres.size();
-
-            matiereCountLabel.setText(
-                    count + (count <= 1 ? " matière" : " matières")
-            );
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            matiereCountLabel.setText("Erreur lors du chargement des matières");
-        }
+        String term = searchField.getText();
+        matiereCountLabel.setText("Chargement…");
+        results.submit(matieresTable, !term.isEmpty(), () -> matiereService.search(term), rows -> {
+            matieresTable.setItems(FXCollections.observableArrayList(rows));
+            matieresTable.sort();
+            matiereCountLabel.setText(rows.size() + " matière" + (rows.size() > 1 ? "s" : ""));
+        }, error -> matiereCountLabel.setText("Chargement impossible"));
     }
         // Ouvre la page des enseignants dans la zone de contenu principale
     @FXML
     private void handleOpenEnseignants() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/enseignants-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            EnseignantController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des enseignants.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("enseignants-view");
     }
     @FXML
     private void handleAddMatiere() {
@@ -190,7 +165,7 @@ public class MatiereController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             loadMatieres();
 
@@ -202,30 +177,14 @@ public class MatiereController {
         // Ouvre la page des cours dans la zone de contenu principale
     @FXML
     private void handleOpenCours() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/cours-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            CoursController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des cours.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("cours-view");
     }
 
     private void handleDelete(Matiere matiere) {
 
         Window owner = matieresTable.getScene().getWindow();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle("Supprimer une matière");
         confirm.setHeaderText(null);
@@ -239,23 +198,13 @@ public class MatiereController {
             return;
         }
 
-        try {
-            matiereService.deleteMatiere(currentUser, matiere.getId());
-
+        UiJob.change(pageRoot, () -> matiereService.deleteMatiere(currentUser, matiere.getId()), () -> {
             loadMatieres();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de supprimer la matière.");
-        }
+        });
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des matières");
         alert.setHeaderText(null);
         alert.setContentText(message);

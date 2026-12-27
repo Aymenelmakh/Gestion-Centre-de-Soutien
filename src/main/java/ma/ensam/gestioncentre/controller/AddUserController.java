@@ -1,5 +1,6 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -11,7 +12,6 @@ import javafx.stage.Stage;
 
 import ma.ensam.gestioncentre.service.UserManagementService;
 
-import java.sql.SQLException;
 
 public class AddUserController {
 
@@ -44,44 +44,38 @@ public class AddUserController {
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
     private void handleCreate() {
 
-        try {
+        var nameFieldValue = nameField.getText();
+        var loginFieldValue = loginField.getText();
+        var emailFieldValue = emailField.getText();
+        var passwordFieldValue = passwordField.getText();
+        var confirmPasswordFieldValue = confirmPasswordField.getText();
+        var roleComboBoxValue = roleComboBox.getValue();
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
             userManagementService.createUser(
-                    nameField.getText(),
-                    loginField.getText(),
-                    emailField.getText(),
-                    passwordField.getText(),
-                    confirmPasswordField.getText(),
-                    roleComboBox.getValue()
+                    nameFieldValue,
+                    loginFieldValue,
+                    emailFieldValue,
+                    passwordFieldValue,
+                    confirmPasswordFieldValue,
+                    roleComboBoxValue
             );
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        }, () -> {
+            Alert alert = new AtelierAlert(Alert.AlertType.INFORMATION);
             alert.setTitle("Création du compte");
             alert.setHeaderText(null);
             alert.setContentText(
                     "Le compte utilisateur a été créé avec succès."
             );
             alert.showAndWait();
-
-            Stage stage = (Stage) createButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de la création du compte."
-            );
-        }
+            handleCancel();
+        });
     }
 }

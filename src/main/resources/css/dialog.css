@@ -1,24 +1,31 @@
+@import "atelier.css";
+
 /* Dialog container */
 .custom-dialog {
-    -fx-background-color: #FBFAF7;
+    -fx-background-color: -atelier-sheet;
     -fx-border-color: #E2E3DB;
     -fx-border-width: 1px;
 }
+.atelier-alert { -fx-background-color: -atelier-sheet; -fx-font-family: "Work Sans"; }
+.atelier-alert > .header-panel { -fx-background-color: -atelier-paper; }
+.atelier-alert > .header-panel .label { -fx-font-family: "Fraunces"; -fx-font-size: 20px; }
+.atelier-alert .button { -fx-background-color: -atelier-sage; -fx-text-fill: -atelier-forest; -fx-padding: 8 16; }
+.atelier-alert .button:default { -fx-background-color: -atelier-forest; -fx-text-fill: -atelier-sheet; }
 
 /* Remove default dialog header */
 .custom-dialog > .header-panel {
-    -fx-background-color: #FBFAF7;
+    -fx-background-color: -atelier-sheet;
 }
 
 /* Content */
 .dialog-content {
-    -fx-background-color: #FBFAF7;
+    -fx-background-color: -atelier-sheet;
 }
 
 /* Information icon */
 .dialog-icon {
-    -fx-background-color: #DDE8DF;
-    -fx-text-fill: #183D35;
+    -fx-background-color: -atelier-sage;
+    -fx-text-fill: -atelier-forest;
     -fx-font-family: "Work Sans";
     -fx-font-size: 22px;
     -fx-font-weight: bold;
@@ -32,7 +39,7 @@
 .dialog-title {
     -fx-font-family: "Fraunces";
     -fx-font-size: 22px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 /* Message */
@@ -45,7 +52,7 @@
 
 /* Button */
 .dialog-button {
-    -fx-background-color: #183D35;
+    -fx-background-color: -atelier-forest;
     -fx-text-fill: white;
     -fx-font-family: "Work Sans";
     -fx-font-size: 12px;

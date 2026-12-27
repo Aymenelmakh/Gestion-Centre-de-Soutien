@@ -1,3 +1,5 @@
+@import "atelier.css";
+
 /* =========================================
    MODULE FACTURATION
    ========================================= */
@@ -15,31 +17,25 @@
 .facture-title {
     -fx-font-family: "Fraunces";
     -fx-font-size: 32px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 .facture-subtitle {
     -fx-font-size: 14px;
-    -fx-text-fill: #69766E;
+    -fx-text-fill: -atelier-muted;
 }
 
-.facture-card {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E4E0D4;
-    -fx-border-radius: 10px;
-    -fx-padding: 22px;
-}
+
 
 .facture-card-title {
     -fx-font-family: "Fraunces";
     -fx-font-size: 20px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 .facture-count {
     -fx-font-size: 12px;
-    -fx-text-fill: #6F746D;
+    -fx-text-fill: -atelier-muted;
 }
 
 .facture-field-label {
@@ -54,7 +50,7 @@
 .facture-dialog .text-field,
 .facture-dialog .combo-box {
     -fx-background-color: white;
-    -fx-border-color: #E4E0D4;
+    -fx-border-color: -atelier-rule;
     -fx-border-radius: 5px;
     -fx-background-radius: 5px;
     -fx-padding: 10px;
@@ -63,13 +59,13 @@
 
 .facture-page .text-field:focused,
 .facture-dialog .text-field:focused {
-    -fx-border-color: #183D35;
+    -fx-border-color: -atelier-forest;
 }
 
 /* Boutons */
 
 .facture-primary-button {
-    -fx-background-color: #183D35;
+    -fx-background-color: -atelier-forest;
     -fx-text-fill: white;
     -fx-font-family: "Work Sans";
     -fx-font-size: 13px;
@@ -88,7 +84,7 @@
 
 .facture-action-button {
     -fx-background-color: #E8E4D8;
-    -fx-text-fill: #252E3A;
+    -fx-text-fill: -atelier-ink;
     -fx-font-family: "Work Sans";
     -fx-font-size: 11px;
     -fx-padding: 8px 12px;
@@ -109,60 +105,6 @@
     -fx-background-color: #F0D5D0;
 }
 
-/* Tableau */
-
-.facture-table {
-    -fx-background-color: white;
-    -fx-border-color: #E4E0D4;
-    -fx-background-radius: 5px;
-    -fx-border-radius: 5px;
-}
-
-.facture-table .column-header-background,
-.facture-table .column-header {
-    -fx-background-color: #F6F3EC;
-}
-
-.facture-table .column-header {
-    -fx-border-color: transparent #E4E0D4 #E4E0D4 transparent;
-    -fx-size: 42px;
-}
-
-.facture-table .column-header .label {
-    -fx-text-fill: #183D35;
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-
-.facture-table .table-cell {
-    -fx-text-fill: #3A4741;
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-padding: 12px;
-    -fx-alignment: center-left;
-}
-
-.facture-table .table-row-cell {
-    -fx-background-color: white;
-}
-
-.facture-table .table-row-cell:odd {
-    -fx-background-color: #FCFBF8;
-}
-
-.facture-table .table-row-cell:hover {
-    -fx-background-color: #EEF1E9;
-}
-
-.facture-table .table-row-cell:selected {
-    -fx-background-color: #DCE6DF;
-}
-
-.facture-table .table-row-cell:selected .table-cell {
-    -fx-text-fill: #183D35;
-}
-
 /* Badges de statut */
 
 .facture-badge {
@@ -174,13 +116,13 @@
 
 .facture-badge-impayee   { -fx-background-color: #F8E8E5; -fx-text-fill: #A94438; }
 .facture-badge-partielle { -fx-background-color: #F3E3C8; -fx-text-fill: #8A6335; }
-.facture-badge-payee     { -fx-background-color: #DCE6DF; -fx-text-fill: #183D35; }
-.facture-badge-annulee   { -fx-background-color: #E8E4D8; -fx-text-fill: #6F746D; }
+.facture-badge-payee     { -fx-background-color: -atelier-sage; -fx-text-fill: -atelier-forest; }
+.facture-badge-annulee   { -fx-background-color: #E8E4D8; -fx-text-fill: -atelier-muted; }
 
 /* Fenêtres (nouvelle facture, encaisser) */
 
 .facture-dialog {
-    -fx-background-color: #F6F3EC;
+    -fx-background-color: -atelier-paper;
     -fx-font-family: "Work Sans";
     -fx-padding: 14px;
 }
@@ -193,20 +135,20 @@
 .facture-dialog-title {
     -fx-font-family: "Fraunces";
     -fx-font-size: 26px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 .facture-list {
     -fx-background-color: white;
     -fx-background-radius: 5px;
-    -fx-border-color: #E4E0D4;
+    -fx-border-color: -atelier-rule;
     -fx-border-radius: 5px;
 }
 
 .facture-total {
     -fx-font-weight: bold;
     -fx-font-size: 14px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 .facture-error {
@@ -220,10 +162,10 @@
 
 .facture-secondary-button,
 .facture-secondary-button:focused {
-    -fx-background-color: #F6F3EC;
+    -fx-background-color: -atelier-paper;
     -fx-background-insets: 0;
     -fx-background-radius: 5px;
-    -fx-border-color: #D7D9CF;
+    -fx-border-color: -atelier-rule;
     -fx-border-width: 1px;
     -fx-border-radius: 5px;
     -fx-text-fill: #3A4741;

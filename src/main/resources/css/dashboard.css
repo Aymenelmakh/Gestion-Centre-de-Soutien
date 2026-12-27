@@ -1,189 +1,48 @@
+@import "atelier.css";
 
-.dashboard-page {
-    -fx-background-color: #F5F3EC;
-    background-color: #F5F3EC;
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-    -fx-font-size: 14px;
-    font-size: 14px;
+.dashboard-page { -fx-font-size: 14px; }
+.dashboard-title, .section-heading, .number { -fx-font-family: "Fraunces"; -fx-text-fill: -atelier-forest; }
+.dashboard-title { -fx-font-size: 32px; }
+.section-heading { -fx-font-size: 20px; }
+.caption, #statusLabel { -fx-font-size: 13px; -fx-text-fill: -atelier-muted; }
+.metric, .sheet {
+    -fx-padding: 17; -fx-background-color: -atelier-sheet; -fx-border-color: -atelier-rule;
+    -fx-border-radius: 10; -fx-background-radius: 10;
 }
-
-.dashboard-page .label {
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-    -fx-text-fill: #252E3A;
+.metric { -fx-padding: 16 12; -fx-font-size: 13px; }
+.metric .number { -fx-font-size: 25px; -fx-font-weight: bold; }
+.marker { -fx-background-radius: 20; -fx-background-color: -atelier-sage; -fx-padding: 9; -fx-max-height: 36; }
+.metric-1 .marker { -fx-background-color: #E0EBF2; }
+.metric-1 .atelier-glyph { -fx-stroke: #285981; }
+.metric-2 .marker { -fx-background-color: #F9E7D1; }
+.metric-2 .atelier-glyph { -fx-stroke: #954D15; }
+.metric-3 .marker { -fx-background-color: #EAE3EF; }
+.metric-3 .atelier-glyph { -fx-stroke: #64497A; }
+.chart { -fx-padding: 0; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: -atelier-rule; }
+.chart-series-area-line { -fx-stroke: -atelier-forest; -fx-stroke-width: 2; }
+.chart-series-area-fill { -fx-fill: linear-gradient(to bottom, #BDDCCB, transparent); }
+.chart-area-symbol { -fx-background-color: -atelier-forest; -fx-padding: 4; }
+.axis { -fx-tick-label-fill: -atelier-muted; -fx-tick-label-font-size: 12px; }
+.rates { -fx-background-color: #E7EEE4; }
+.rates .track { -fx-background-color: #C9D8CB; }
+.rates .bar { -fx-background-color: -atelier-forest; -fx-padding: 4; -fx-background-insets: 0; }
+.rates #occupancyBar .bar { -fx-background-color: -atelier-amber; }
+.schedule-row { -fx-padding: 6 0; -fx-border-width: 0 0 1 0; -fx-border-color: -atelier-rule; }
+.schedule-row .session-time { -fx-font-family: "Fraunces"; -fx-font-size: 19px; -fx-text-fill: -atelier-forest; -fx-min-width: 57; }
+#planning { -fx-text-fill: -atelier-forest; -fx-underline: true; }
+.chart-state {
+    -fx-padding: 24; -fx-alignment: center; -fx-text-alignment: center;
+    -fx-background-color: -atelier-paper; -fx-background-radius: 6;
+    -fx-text-fill: -atelier-muted; -fx-min-height: 112;
 }
-
-.dashboard-header {
-    -fx-background-color: transparent;
-    background-color: transparent;
-}
-
-.dashboard-eyebrow {
-    font-size: 11px;
-    font-weight: bold;
-    -fx-text-fill: #D99A54;
-}
-
-.dashboard-title {
-    -fx-font-family: "Fraunces";
-    font-family: "Fraunces";
-    font-size: 32px;
-    -fx-text-fill: #183D35;
-}
-
-.dashboard-description,
-.dashboard-caption {
-    font-size: 13px;
-    -fx-text-fill: #69786D;
-}
-
-.dashboard-panel,
-.dashboard-chart-card {
-    background-color: #F5F3EC;
-    -fx-background-radius: 10px;
-    border-color: #D7D9CF;
-    border-radius: 10px;
-    -fx-padding: 20px;
-    padding: 20px;
-}
-
-.dashboard-kpi-card {
-    -fx-background-color: #F2E9DB;
-    background-color: #F2E9DB;
-    -fx-background-radius: 10px;
-    border-color: #D7D9CF;
-    border-radius: 10px;
-    padding: 20px;
-}
-
-.dashboard-kpi-label {
-    font-size: 12px;
-    -fx-text-fill: #69786D;
-}
-
-.dashboard-kpi-value {
-    -fx-font-family: "Fraunces";
-    font-family: "Fraunces";
-    font-size: 28px;
-    -fx-text-fill: #183D35;
-}
-
-.dashboard-section-title,
-.dashboard-chart-title {
-    -fx-font-family: "Fraunces";
-    font-family: "Fraunces";
-    font-size: 20px;
-    -fx-text-fill: #183D35;
-}
-
-.dashboard-primary-button {
-    -fx-background-color: #183D35;
-    background-color: #183D35;
-    -fx-background-radius: 5px;
-    -fx-border-color: transparent;
-    border-color: transparent;
-    -fx-cursor: hand;
-    cursor: hand;
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-    font-size: 13px;
-    font-weight: bold;
-    padding: 10px 16px;
-    -fx-text-fill: #F5F3EC;
-}
-
-.dashboard-primary-button:hover {
-    background-color: #28594E;
-}
-
-.dashboard-primary-button:pressed {
-    background-color: #183D35;
-}
-
-.dashboard-secondary-button {
-    background-color: #F2E9DB;
-    -fx-background-radius: 5px;
-    border-color: #D7D9CF;
-    -fx-border-color: #D7D9CF;
-    -fx-border-radius: 5px;
-    border-radius: 5px;
-    -fx-cursor: hand;
-    cursor: hand;
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-    font-size: 13px;
-    -fx-padding: 9px 15px;
-    padding: 9px 15px;
-    -fx-text-fill: #183D35;
-}
-
-.dashboard-secondary-button:hover {
-    background-color: #DDE8DF;
-}
-
-.dashboard-input,
-.dashboard-page .text-field,
-.dashboard-page .date-picker {
-    background-color: #FBFAF6;
-    -fx-background-radius: 5px;
-    border-color: #D7D9CF;
-    border-radius: 5px;
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-    font-size: 13px;
-    -fx-text-fill: #252E3A;
-}
-
-.dashboard-page .text-field {
-    padding: 9px 11px;
-}
-
-.dashboard-page .date-picker .text-field {
-    background-color: transparent;
-    border-color: transparent;
-}
-
-.dashboard-page .chart,
-.dashboard-page .chart-content {
-    background-color: transparent;
-    padding: 8px;
-}
-
-.dashboard-page .chart-title {
-    -fx-font-family: "Fraunces";
-    font-family: "Fraunces";
-    font-size: 18px;
-    -fx-text-fill: #183D35;
-}
-
-.dashboard-page .chart-legend {
-    background-color: transparent;
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-}
-
-.dashboard-page .chart-pie-label {
-    -fx-font-family: "Work Sans";
-    font-family: "Work Sans";
-    font-size: 11px;
-    -fx-fill: #252E3A;    fill: #252E3A;}
-
-.dashboard-page .default-color0.chart-pie {
-    -fx-pie-color: #183D35;
-}
-
-.dashboard-page .default-color1.chart-pie {
-    -fx-pie-color: #D99A54;
-}
-
-.dashboard-page .default-color2.chart-pie {
-    -fx-pie-color: #DDE8DF;
-}
-
-.dashboard-page .default-color3.chart-pie {
-    -fx-pie-color: #252E3A;
-}
-
-.dashboard-page .table-row-cell:hover {
-    -fx-background-color: #EEF1E9;    background-color: #EEF1E9;}
+.dashboard-page #statusLabel:error { -fx-text-fill: #993529; }
+.dashboard-page #statusLabel { -fx-font-size: 12px; }
+.dashboard-page #busy { -fx-progress-color: -atelier-forest; }
+.dashboard-page .session-title { -fx-font-weight: bold; }
+.dashboard-page .session-time { -fx-font-size: 17px; -fx-min-width: 60; }
+.dashboard-page .schedule-row { -fx-padding: 5 0; }
+.dashboard-page .rates { -fx-spacing: 11; }
+.dashboard-page .rates .progress-bar { -fx-pref-height: 8; }
+.dashboard-page .rates #attendanceRateLabel, .rates #roomOccupancyRateLabel { -fx-font-weight: bold; }

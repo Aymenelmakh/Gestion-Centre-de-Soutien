@@ -1,6 +1,6 @@
 package ma.ensam.gestioncentre.controller;
 
-import javafx.collections.FXCollections;
+import ma.ensam.gestioncentre.ui.UiJob;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -15,10 +15,8 @@ import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.CreneauService;
 import ma.ensam.gestioncentre.service.SeanceService;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 
 public class SeanceFormController {
 
@@ -57,11 +55,6 @@ public class SeanceFormController {
             descriptionLabel.setText("Mettez à jour le créneau ou la date de la séance.");
             saveButton.setText("Enregistrer");
 
-            creneauCombo.getItems().stream()
-                    .filter(cr -> cr.getId() == seance.getCreneauId())
-                    .findFirst()
-                    .ifPresent(creneauCombo.getSelectionModel()::select);
-
             dateSeanceField.setText(seance.getDateSeance().toString());
         }
     }
@@ -88,19 +81,20 @@ public class SeanceFormController {
     }
 
     private void chargerCreneaux() {
-        try {
-            List<Creneau> creneaux = creneauService.listerCreneaux();
-            creneauCombo.setItems(FXCollections.observableArrayList(creneaux));
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Impossible de charger les créneaux.");
-        }
+        new UiJob().read(creneauCombo, creneauService::listerCreneaux, rows -> {
+            creneauCombo.getItems().setAll(rows);
+            if (seance == null) return;
+            creneauCombo.getItems().stream()
+                    .filter(cr -> cr.getId() == seance.getCreneauId())
+                    .findFirst()
+                    .ifPresent(creneauCombo.getSelectionModel()::select);
+        }, error -> messageLabel.setText("Impossible de charger les options."));
     }
 
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
@@ -122,22 +116,14 @@ public class SeanceFormController {
             return;
         }
 
-        try {
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
             if (seance == null) {
                 seanceService.planifierSeance(currentUser, selectedCreneau.getId(), dateSeance);
             } else {
                 Seance modifiee = new Seance(seance.getId(), selectedCreneau.getId(), dateSeance);
                 seanceService.modifierSeance(currentUser, modifiee);
             }
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            messageLabel.setText(e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Une erreur est survenue lors de l'enregistrement.");
-        }
+        }, this::handleCancel);
     }
 }

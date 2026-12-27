@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -12,29 +13,27 @@
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.AdminManagementController"
-      spacing="25"
+      spacing="20"
       styleClass="admin-page">
 
     <!-- Page header -->
     <VBox spacing="8">
-        <Label text="ADMINISTRATION"
-               styleClass="eyebrow"/>
+        <VBox spacing="5">
+            <Label text="Utilisateurs"
+                   styleClass="welcome-title"/>
+
+            <Label text="Gérez les comptes et les accès à votre centre."
+                   wrapText="true" styleClass="welcome-description"/>
+        </VBox>
 
         <HBox alignment="CENTER_LEFT">
-            <VBox spacing="5">
-                <Label text="Gestion des utilisateurs"
-                       styleClass="welcome-title"/>
 
-                <Label text="Gérez les comptes et les accès à votre centre."
-                       styleClass="welcome-description"/>
-            </VBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <Button text="+ Ajouter un utilisateur"
+            <Button text="Ajouter un utilisateur"
                     fx:id="addUserButton"
                     onAction="#handleAddUser"
-                    styleClass="primary-button"/>
+                    styleClass="primary-button">
+                <graphic><AtelierIcon name="plus"/></graphic>
+            </Button>
         </HBox>
     </VBox>
 

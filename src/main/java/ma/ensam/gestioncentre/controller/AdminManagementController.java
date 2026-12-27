@@ -1,5 +1,9 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -11,7 +15,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import ma.ensam.gestioncentre.dao.UserDAO;
 import ma.ensam.gestioncentre.model.User;
 
-import java.sql.SQLException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -21,7 +24,6 @@ import javafx.stage.Window;
 import java.io.IOException;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TableCell;
-import javafx.util.Callback;
 import ma.ensam.gestioncentre.util.CustomDialog;
 
 import ma.ensam.gestioncentre.service.UserManagementService;
@@ -75,14 +77,14 @@ public class AdminManagementController {
                 new PropertyValueFactory<>("statut")
         );
 
-        actionsColumn.setMinWidth(330);
-        actionsColumn.setPrefWidth(330);
+        actionsColumn.setMinWidth(226);
+        actionsColumn.setPrefWidth(226);
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
 
             private final Button actionButton = new Button();
-            private final Button editButton = new Button("Modifier");
-            private final Button resetButton = new Button("Mot de passe");
+            private final Button editButton = AtelierIcon.action("edit", "Modifier");
+            private final Button resetButton = AtelierIcon.action("key", "Réinitialiser le mot de passe");
             {
                 actionButton.setOnAction(event -> {
                     User selectedUser = getTableView()
@@ -93,27 +95,9 @@ public class AdminManagementController {
                             ? "INACTIF"
                             : "ACTIF";
 
-                    try {
-                        userManagementService.changeUserStatus(
-                                selectedUser.getId(),
-                                currentAdmin.getId(),
-                                newStatus
-                        );
-
-                        loadUsers();
-
-                    } catch (IllegalArgumentException e) {
-
-                        CustomDialog.showInfo(
-                                usersTable.getScene().getWindow(),
-                                "Action impossible",
-                                e.getMessage()
-                        );
-
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                        showError("Impossible de modifier le statut du compte.");
-                    }
+                    UiJob.change(usersTable, () -> userManagementService.changeUserStatus(
+                            selectedUser.getId(), currentAdmin.getId(), newStatus),
+                            AdminManagementController.this::loadUsers);
                 });
             }
 
@@ -179,29 +163,16 @@ public class AdminManagementController {
         });
     }
 
+    private final UiJob results = new UiJob();
+
     private void loadUsers() {
-
-        try {
-            var users = userDAO.findAll();
-
-            usersTable.setItems(
-                    FXCollections.observableArrayList(users)
-            );
-
-            int count = users.size();
-
-            userCountLabel.setText(
-                    count + (count <= 1
-                            ? " utilisateur"
-                            : " utilisateurs")
-            );
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            userCountLabel.setText(
-                    "Erreur lors du chargement des utilisateurs"
-            );
-        }
+        String term = "";
+        userCountLabel.setText("Chargement…");
+        results.submit(usersTable, !term.isEmpty(), () -> userDAO.findAll(), rows -> {
+            usersTable.setItems(FXCollections.observableArrayList(rows));
+            usersTable.sort();
+            userCountLabel.setText(rows.size() + " utilisateur" + (rows.size() > 1 ? "s" : ""));
+        }, error -> userCountLabel.setText("Chargement impossible"));
     }
 
     @FXML
@@ -227,7 +198,7 @@ public class AdminManagementController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
             loadUsers();
 
         } catch (IOException e) {
@@ -243,7 +214,7 @@ public class AdminManagementController {
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des utilisateurs");
         alert.setHeaderText(null);
         alert.setContentText(message);
@@ -278,7 +249,7 @@ public class AdminManagementController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             loadUsers();
 
@@ -315,7 +286,7 @@ public class AdminManagementController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             if (controller.isResetSuccessful()) {
                 CustomDialog.showInfo(

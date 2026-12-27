@@ -9,7 +9,6 @@ import ma.ensam.gestioncentre.model.Salle;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.SalleService;
 
-import java.sql.SQLException;
 
 public class SalleFormController {
 
@@ -49,7 +48,7 @@ public class SalleFormController {
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
@@ -67,22 +66,14 @@ public class SalleFormController {
             return;
         }
 
-        try {
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
             if (salle == null) {
                 salleService.ajouterSalle(currentUser, nom, capacite);
             } else {
                 Salle modifiee = new Salle(salle.getId(), nom, capacite);
                 salleService.modifierSalle(currentUser, modifiee);
             }
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            messageLabel.setText(e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Une erreur est survenue lors de l'enregistrement.");
-        }
+        }, this::handleCancel);
     }
 }

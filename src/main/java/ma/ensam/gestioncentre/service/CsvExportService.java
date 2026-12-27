@@ -22,7 +22,7 @@ public class CsvExportService {
 
         double attendanceRate = stats.getAttendanceRate();
         double roomOccupancyRate = stats.getRoomOccupancyRate();
-        if (!Double.isFinite(attendanceRate) || !Double.isFinite(roomOccupancyRate)) {
+        if (Double.isInfinite(attendanceRate) || Double.isInfinite(roomOccupancyRate)) {
             throw new IllegalArgumentException("Les taux doivent être des nombres finis.");
         }
 
@@ -38,13 +38,31 @@ public class CsvExportService {
                     "Taux d'assiduité (%)",
                     "Taux d'occupation des salles (%)");
             writeRow(writer,
-                    stats.getTotalPayments().toPlainString(),
+                    stats.getTotalPayments().setScale(2, RoundingMode.HALF_UP).toPlainString(),
                     formatRate(attendanceRate),
                     formatRate(roomOccupancyRate));
         }
     }
 
+    public void exportOverview(Path destination, DashboardService.Snapshot snapshot) throws IOException {
+        exportDashboardStats(destination, snapshot.stats());
+        try (BufferedWriter writer = Files.newBufferedWriter(destination, StandardCharsets.UTF_8,
+                StandardOpenOption.APPEND)) {
+            var activity = snapshot.activity();
+            writeRow(writer, "Élèves", "Enseignants", "Cours");
+            writeRow(writer, Long.toString(activity.students()), Long.toString(activity.teachers()),
+                    Long.toString(activity.courses()));
+            writeRow(writer, "Mois", "Inscriptions actives");
+            var month = java.time.YearMonth.from(snapshot.date()).minusMonths(5);
+            for (long count : activity.enrollments()) {
+                writeRow(writer, month.toString(), Long.toString(count));
+                month = month.plusMonths(1);
+            }
+        }
+    }
+
     private String formatRate(double rate) {
+        if (Double.isNaN(rate)) return "Non disponible";
         return BigDecimal.valueOf(rate)
                 .setScale(2, RoundingMode.HALF_UP)
                 .toPlainString();

@@ -1,145 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Hyperlink?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-
-<BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="ma.ensam.gestioncentre.controller.MainViewController"
-            stylesheets="@../css/main.css"
-            prefWidth="1400"
-            prefHeight="900"
-            minWidth="1000"
-            minHeight="600"
-            styleClass="main-root">
-
-    <!-- ============ TOP BAR : brand | navigation | user ============ -->
-    <top>
-        <HBox alignment="CENTER" styleClass="topbar">
-
-            <!-- Brand -->
-            <HBox alignment="CENTER_LEFT" spacing="12">
-                <Label text="✳" styleClass="brand-logo"/>
-
-                <VBox alignment="CENTER_LEFT" spacing="3">
-                    <Label text="Centre de Soutien" styleClass="brand-name"/>
-                    <Label text="L  ’  A  T  E  L  I  E  R     D  E     L  ’  A  P  P  R  E  N  T  I  S  S  A  G  E" styleClass="brand-tagline"/>
-                </VBox>
-            </HBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <!-- Navigation (the .active class marks the current section) -->
-            <HBox fx:id="navigationBar" alignment="CENTER" spacing="35">
-
-                <Button text="Centre"
-                        onAction="#handleDashboard"
-                        styleClass="nav-button"/>
-
-                <Button text="Pédagogie"
-                        onAction="#handleStudents"
-                        styleClass="nav-button"/>
-
-                <Button text="Enseignement"
-                        onAction="#handleTeachers"
-                        styleClass="nav-button"/>
-
-               <Button text="Inscriptions"
-                        onAction="#handleEnrollments"
-                        styleClass="nav-button"/>
-
-                <Button text="Présences"
-                        onAction="#handleAttendance"
-                        styleClass="nav-button"/>       
-
-                <Button text="Organisation"
-                        onAction="#handlePlanning"
-                        styleClass="nav-button"/>
-
-                <Button text="Finance"
-                        onAction="#handleBilling"
-                        styleClass="nav-button"/>
-
-                <Button text="Administration"
-                        fx:id="administrationButton"
-                        onAction="#handleAdministration"
-                        styleClass="nav-button"/>
-
-            </HBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <!-- User -->
-            <HBox alignment="CENTER_RIGHT" spacing="13">
-
-                <VBox alignment="CENTER_RIGHT" spacing="4">
-
-                    <Label fx:id="userLoginLabel"
-                           text="User"
-                           styleClass="user-name"/>
-
-                    <HBox alignment="CENTER_RIGHT">
-                        <Label fx:id="userRoleLabel"
-                               text="R O L E"
-                               styleClass="user-role"/>
-
-                        <Label text="   ·   " styleClass="user-role"/>
-
-                        <Hyperlink text="Q U I T T E R  ↗"
-                                   onAction="#handleLogout"
-                                   styleClass="logout-link"/>
-                    </HBox>
-
-                </VBox>
-
-                <Label fx:id="userInitialsLabel"
-                       text="AB"
-                       styleClass="user-avatar"/>
-
-            </HBox>
-
-        </HBox>
-    </top>
-
-
-    <!-- ============ CENTER : scrollable page + footer ============ -->
-    <center>
-        <ScrollPane fitToWidth="true"
-                    fitToHeight="true"
-                    hbarPolicy="NEVER"
-                    styleClass="main-scroll">
-
-            <VBox>
-
-                <!-- Page area: centered, max 1353 px wide. Put each page's content in contentArea. -->
-                <StackPane alignment="TOP_CENTER"
-                           VBox.vgrow="ALWAYS"
-                           styleClass="content-holder">
-
-                    <VBox fx:id="contentArea"
-                          maxWidth="1353"
-                          spacing="24"
-                          styleClass="content-area"/>
-
-                </StackPane>
-
-                <!-- Footer -->
-                <HBox alignment="CENTER_LEFT" styleClass="app-footer">
-                    <Label text="Centre de Soutien · Un espace pour apprendre et grandir."
-                           styleClass="footer-text"/>
-                </HBox>
-
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="ma.ensam.gestioncentre.controller.MainViewController"
+            stylesheets="@../css/main.css" styleClass="main-root" prefWidth="1400" prefHeight="900">
+    <left>
+        <VBox fx:id="rail" styleClass="rail" spacing="8">
+            <VBox alignment="CENTER" spacing="12" styleClass="masthead">
+                <AtelierIcon name="book" scaleX="1.7" scaleY="1.7"/>
+                <Label fx:id="brand" text="Centre de&#10;Soutien" textAlignment="CENTER" styleClass="brand-name"/>
             </VBox>
-
-        </ScrollPane>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="navigationBar" spacing="3">
+                    <Button text="Centre" userData="dashboard" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="home"/></graphic>
+                    </Button>
+                    <Separator/>
+                    <Button text="Élèves" userData="eleves-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="users"/></graphic>
+                    </Button>
+                    <Button text="Parents" userData="parents-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="user"/></graphic>
+                    </Button>
+                    <Button text="Enseignants" userData="enseignants-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="users"/></graphic>
+                    </Button>
+                    <Button text="Matières" userData="matieres-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="layers"/></graphic>
+                    </Button>
+                    <Button text="Cours" userData="cours-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="book"/></graphic>
+                    </Button>
+                    <Separator/>
+                    <Button text="Planning" userData="salles-emploi-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="calendar"/></graphic>
+                    </Button>
+                    <Button text="Inscriptions" userData="inscriptions-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="list"/></graphic>
+                    </Button>
+                    <Button text="Présences" userData="presences-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="check"/></graphic>
+                    </Button>
+                    <Separator/>
+                    <Button fx:id="financeButton" text="Factures" userData="factures-view" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="credit"/></graphic>
+                    </Button>
+                    <Button fx:id="administrationButton" text="Administration" userData="admin-management" onAction="#navigate" styleClass="nav-button">
+                        <graphic><AtelierIcon name="sliders"/></graphic>
+                    </Button>
+                </VBox>
+            </ScrollPane>
+            <Button fx:id="logout" text="Déconnexion" onAction="#handleLogout" styleClass="nav-button">
+                <graphic><AtelierIcon name="exit"/></graphic>
+            </Button>
+        </VBox>
+    </left>
+    <center>
+        <VBox>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
+                <Button fx:id="collapse" onAction="#toggleRail" accessibleText="Réduire ou déployer le menu" styleClass="tool">
+                    <graphic><AtelierIcon name="menu"/></graphic>
+                    <tooltip><Tooltip text="Réduire ou déployer le menu"/></tooltip>
+                </Button>
+                <HBox alignment="CENTER_LEFT" styleClass="finder">
+                    <AtelierIcon name="search"/>
+                    <TextField fx:id="finder" promptText="Rechercher un module…" accessibleText="Rechercher un module" onAction="#findModule"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <CheckBox fx:id="reduce" text="Réduire les animations"/>
+                <Label fx:id="userInitialsLabel" styleClass="user-avatar"/>
+                <VBox alignment="CENTER_LEFT" maxWidth="175">
+                    <Label fx:id="userLoginLabel" styleClass="user-name"/>
+                    <Label fx:id="userRoleLabel" styleClass="user-role"/>
+                </VBox>
+            </HBox>
+            <ScrollPane fx:id="viewport" fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" styleClass="main-scroll">
+                <VBox fx:id="contentArea" styleClass="content-holder"/>
+            </ScrollPane>
+        </VBox>
     </center>
-
 </BorderPane>

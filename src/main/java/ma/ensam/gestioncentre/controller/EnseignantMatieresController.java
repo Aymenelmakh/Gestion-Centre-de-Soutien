@@ -1,5 +1,6 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -13,7 +14,6 @@ import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EnseignantService;
 import ma.ensam.gestioncentre.service.MatiereService;
 
-import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,15 +52,20 @@ public class EnseignantMatieresController {
         saveButton.setManaged(canWrite);
         cancelButton.setText(canWrite ? "Annuler" : "Fermer");
 
-        try {
+        saveButton.setDisable(true);
+        record Choices(Set<Integer> current, List<Matiere> all) {}
+        new UiJob().read(matieresBox, () -> {
             Set<Integer> current = enseignantService.findMatieres(enseignant.getId())
                     .stream()
                     .map(Matiere::getId)
                     .collect(Collectors.toSet());
 
-            for (Matiere matiere : matiereService.findAll()) {
+            return new Choices(current, matiereService.findAll());
+        }, choices -> {
+            saveButton.setDisable(false);
+            for (Matiere matiere : choices.all()) {
                 CheckBox box = new CheckBox(matiere.getNom());
-                box.setSelected(current.contains(matiere.getId()));
+                box.setSelected(choices.current().contains(matiere.getId()));
                 box.setDisable(!canWrite);
 
                 boxes.put(box, matiere.getId());
@@ -73,16 +78,13 @@ public class EnseignantMatieresController {
                 );
             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Impossible de charger les matières.");
-        }
+        }, error -> messageLabel.setText("Impossible de charger les matières."));
     }
 
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
@@ -93,23 +95,7 @@ public class EnseignantMatieresController {
                 .map(Map.Entry::getValue)
                 .toList();
 
-        try {
-            enseignantService.setMatieres(currentUser, enseignant.getId(), selectedIds);
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de l'enregistrement."
-            );
-        }
+        UiJob.save(messageLabel.getScene().getRoot(), messageLabel,
+                () -> enseignantService.setMatieres(currentUser, enseignant.getId(), selectedIds), this::handleCancel);
     }
 }

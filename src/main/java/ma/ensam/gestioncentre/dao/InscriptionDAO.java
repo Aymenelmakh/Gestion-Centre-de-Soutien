@@ -192,6 +192,6 @@ public class InscriptionDAO {
                 rs.getInt("eleve_id"),
                 rs.getInt("cours_id"),
                 StatutInscription.valueOf(rs.getString("statut")),
-                rs.getDate("date_inscription").toLocalDate());
+                rs.getObject("date_inscription", LocalDate.class));
     }
 }

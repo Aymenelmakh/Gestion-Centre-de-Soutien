@@ -16,6 +16,30 @@ import java.util.Optional;
 
 public class SeanceDAO {
 
+    public record Slot(int id, LocalDate day, java.time.LocalTime start, java.time.LocalTime end,
+                       String teacher, String room) {}
+
+    public List<Slot> slots(int course) throws SQLException {
+        String sql = """
+                SELECT s.id, s.date_seance, cr.heure_debut, cr.heure_fin, e.nom, r.nom
+                FROM seance s JOIN creneau cr ON cr.id = s.creneau_id
+                JOIN cours c ON c.id = cr.cours_id JOIN enseignant e ON e.id = c.enseignant_id
+                JOIN salle r ON r.id = cr.salle_id WHERE c.id = ?
+                ORDER BY s.date_seance, cr.heure_debut, s.id
+                """;
+        try (Connection db = DatabaseConnection.getConnection();
+             PreparedStatement query = db.prepareStatement(sql)) {
+            query.setInt(1, course);
+            var slots = new ArrayList<Slot>();
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) slots.add(new Slot(rows.getInt(1), rows.getDate(2).toLocalDate(),
+                        rows.getTime(3).toLocalTime(), rows.getTime(4).toLocalTime(),
+                        rows.getString(5), rows.getString(6)));
+            }
+            return slots;
+        }
+    }
+
     public Seance create(Seance seance) throws SQLException {
         String sql = "INSERT INTO seance (creneau_id, date_seance) VALUES (?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -36,12 +60,17 @@ public class SeanceDAO {
 
     /** Crée la séance si (creneau, date) n'existe pas déjà. Retourne true si elle a été créée. */
     public boolean creerSiAbsente(int creneauId, LocalDate date) throws SQLException {
-        String sql = "INSERT IGNORE INTO seance (creneau_id, date_seance) VALUES (?, ?)";
+        String sql = "INSERT INTO seance (creneau_id, date_seance) VALUES (?, ?)";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, creneauId);
             ps.setDate(2, Date.valueOf(date));
-            return ps.executeUpdate() == 1;
+            try {
+                return ps.executeUpdate() == 1;
+            } catch (SQLException error) {
+                if (error.getErrorCode() == 1062) return false;
+                throw error;
+            }
         }
     }
 

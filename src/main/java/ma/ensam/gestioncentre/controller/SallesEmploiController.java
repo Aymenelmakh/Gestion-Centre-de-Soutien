@@ -1,5 +1,9 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -29,13 +33,10 @@ import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.CreneauService;
 import ma.ensam.gestioncentre.service.SalleService;
 import ma.ensam.gestioncentre.service.SeanceService;
-import ma.ensam.gestioncentre.util.CustomDialog;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -135,6 +136,7 @@ public class SallesEmploiController {
     private void handleShowSalles() {
         modeActuel = Mode.SALLES;
         appliquerModeAffichage();
+        AtelierMotion.reveal(sallesCard);
         rafraichirSalles();
     }
 
@@ -142,6 +144,7 @@ public class SallesEmploiController {
     private void handleShowCreneaux() {
         modeActuel = Mode.CRENEAUX;
         appliquerModeAffichage();
+        AtelierMotion.reveal(creneauxCard);
         rafraichirCreneaux();
     }
 
@@ -149,6 +152,7 @@ public class SallesEmploiController {
     private void handleShowSeances() {
         modeActuel = Mode.SEANCES;
         appliquerModeAffichage();
+        AtelierMotion.reveal(seancesCard);
         rafraichirCreneaux();
         rafraichirSeances();
     }
@@ -181,9 +185,9 @@ public class SallesEmploiController {
         setTabActive(seancesTabButton, isSeances);
 
         switch (modeActuel) {
-            case SALLES -> primaryActionButton.setText("+ Ajouter une salle");
-            case CRENEAUX -> primaryActionButton.setText("+ Ajouter un créneau");
-            case SEANCES -> primaryActionButton.setText("+ Ajouter une séance");
+            case SALLES -> primaryActionButton.setText("Ajouter une salle");
+            case CRENEAUX -> primaryActionButton.setText("Ajouter un créneau");
+            case SEANCES -> primaryActionButton.setText("Ajouter une séance");
         }
     }
 
@@ -201,8 +205,8 @@ public class SallesEmploiController {
         colSalleCapacite.setCellValueFactory(data -> new SimpleIntegerProperty(data.getValue().getCapacite()).asObject());
 
         colSalleActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnModifier = new Button("Modifier");
-            private final Button btnSupprimer = new Button("Supprimer");
+            private final Button btnModifier = AtelierIcon.action("edit", "Modifier");
+            private final Button btnSupprimer = AtelierIcon.action("trash", "Supprimer");
             private final HBox box = new HBox(8, btnModifier, btnSupprimer);
 
             {
@@ -252,8 +256,8 @@ public class SallesEmploiController {
         colCreneauHoraire.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getHoraireLibelle()));
 
         colCreneauActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnModifier = new Button("Modifier");
-            private final Button btnSupprimer = new Button("Supprimer");
+            private final Button btnModifier = AtelierIcon.action("edit", "Modifier");
+            private final Button btnSupprimer = AtelierIcon.action("trash", "Supprimer");
             private final HBox box = new HBox(8, btnModifier, btnSupprimer);
 
             {
@@ -291,8 +295,8 @@ public class SallesEmploiController {
         colSeanceDate.setCellValueFactory(data -> new SimpleObjectProperty<>(data.getValue().getDateSeance()));
 
         colSeanceActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnModifier = new Button("Modifier");
-            private final Button btnSupprimer = new Button("Supprimer");
+            private final Button btnModifier = AtelierIcon.action("edit", "Modifier");
+            private final Button btnSupprimer = AtelierIcon.action("trash", "Supprimer");
             private final HBox box = new HBox(8, btnModifier, btnSupprimer);
 
             {
@@ -387,7 +391,7 @@ public class SallesEmploiController {
 
         dialog.setScene(scene);
         dialog.setResizable(false);
-        dialog.showAndWait();
+        AtelierMotion.showForm(dialog);
     }
 
     // ================= SUPPRESSIONS =================
@@ -398,15 +402,9 @@ public class SallesEmploiController {
         if (!confirmerSuppression(owner, "Supprimer une salle", "Voulez-vous vraiment supprimer la salle « " + salle.getNom() + " » ?")) {
             return;
         }
-        try {
-            salleService.supprimerSalle(currentUser, salle.getId());
+        UiJob.change(pageRoot, () -> salleService.supprimerSalle(currentUser, salle.getId()), () -> {
             rafraichirSalles();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            afficherErreur("Impossible de supprimer la salle : " + e.getMessage());
-        }
+        });
     }
 
     private void supprimerCreneau(Creneau creneau) {
@@ -415,15 +413,9 @@ public class SallesEmploiController {
         if (!confirmerSuppression(owner, "Supprimer un créneau", "Voulez-vous vraiment supprimer le créneau « " + creneau.libelle() + " » ?")) {
             return;
         }
-        try {
-            creneauService.supprimerCreneau(currentUser, creneau.getId());
+        UiJob.change(pageRoot, () -> creneauService.supprimerCreneau(currentUser, creneau.getId()), () -> {
             rafraichirCreneaux();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            afficherErreur("Impossible de supprimer le créneau : " + e.getMessage());
-        }
+        });
     }
 
     private void supprimerSeance(Seance seance) {
@@ -432,19 +424,13 @@ public class SallesEmploiController {
         if (!confirmerSuppression(owner, "Supprimer une séance", "Voulez-vous vraiment supprimer la séance du " + seance.getDateSeance() + " ?")) {
             return;
         }
-        try {
-            seanceService.supprimerSeance(currentUser, seance.getId());
+        UiJob.change(pageRoot, () -> seanceService.supprimerSeance(currentUser, seance.getId()), () -> {
             rafraichirSeances();
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            afficherErreur("Impossible de supprimer la séance : " + e.getMessage());
-        }
+        });
     }
 
     private boolean confirmerSuppression(Window owner, String title, String message) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle(title);
         confirm.setHeaderText(null);
@@ -461,20 +447,19 @@ public class SallesEmploiController {
         rafraichirSeances();
     }
 
+    private final UiJob sallesJob = new UiJob();
+
     private void rafraichirSalles() {
-        try {
-            List<Salle> list = salleService.listerSalles();
+        sallesJob.read(sallesTable, salleService::listerSalles, list -> {
             sallesData.setAll(list);
             salleCountLabel.setText(list.size() + (list.size() <= 1 ? " salle" : " salles"));
-        } catch (SQLException e) {
-            e.printStackTrace();
-            salleCountLabel.setText("Erreur lors du chargement des salles");
-        }
+        }, error -> salleCountLabel.setText("Erreur lors du chargement des salles"));
     }
 
+    private final UiJob creneauxJob = new UiJob();
+
     private void rafraichirCreneaux() {
-        try {
-            List<Creneau> list = creneauService.listerCreneaux();
+        creneauxJob.read(creneauxTable, creneauService::listerCreneaux, list -> {
             creneauxData.setAll(list);
             creneauCountLabel.setText(list.size() + (list.size() <= 1 ? " créneau" : " créneaux"));
 
@@ -483,25 +468,20 @@ public class SallesEmploiController {
                 creneauLibellesParId.put(creneau.getId(), creneau.libelle());
             }
             seancesTable.refresh();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            creneauCountLabel.setText("Erreur lors du chargement des créneaux");
-        }
+        }, error -> creneauCountLabel.setText("Erreur lors du chargement des créneaux"));
     }
 
+    private final UiJob seancesJob = new UiJob();
+
     private void rafraichirSeances() {
-        try {
-            List<Seance> list = seanceService.listerSeances();
+        seancesJob.read(seancesTable, seanceService::listerSeances, list -> {
             seancesData.setAll(list);
             seanceCountLabel.setText(list.size() + (list.size() <= 1 ? " séance" : " séances"));
-        } catch (SQLException e) {
-            e.printStackTrace();
-            seanceCountLabel.setText("Erreur lors du chargement des séances");
-        }
+        }, error -> seanceCountLabel.setText("Erreur lors du chargement des séances"));
     }
 
     private void afficherErreur(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des salles & emplois du temps");
         alert.setHeaderText(null);
         alert.setContentText(message);

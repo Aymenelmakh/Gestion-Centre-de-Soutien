@@ -8,7 +8,6 @@ import javafx.scene.control.TextField;
 
 import ma.ensam.gestioncentre.service.AdminSetupService;
 
-import java.sql.SQLException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -38,52 +37,21 @@ public class AdminSetupController {
     @FXML
     private void handleCreateAdmin() {
 
-        errorLabel.setText("");
-        createAdminButton.setDisable(true);
-
-        try {
-
-            adminSetupService.createFirstAdmin(
-                    nameField.getText(),
-                    loginField.getText(),
-                    emailField.getText(),
-                    passwordField.getText(),
-                    confirmPasswordField.getText()
-            );
-
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/login.fxml")
-            );
-
-            Parent root = loader.load();
-
-            Stage stage = (Stage) createAdminButton.getScene().getWindow();
-
-            stage.setScene(new Scene(root));
-            stage.setTitle("Gestion Centre de Soutien");
-            stage.centerOnScreen();
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-
-            errorLabel.setStyle("-fx-text-fill: #B54747;");
-            errorLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            errorLabel.setStyle("-fx-text-fill: #B54747;");
-            errorLabel.setText(
-                    "Erreur lors de la création du compte. Vérifiez la base de données."
-            );
-
-            e.printStackTrace();
-
-        }catch (IOException e) {
-            errorLabel.setText(
-                    "Impossible d'ouvrir la page de connexion."
-            );
-            e.printStackTrace();
-        } finally {
-            createAdminButton.setDisable(false);
-        }
+        String name = nameField.getText();
+        String login = loginField.getText();
+        String email = emailField.getText();
+        String password = passwordField.getText();
+        String confirmation = confirmPasswordField.getText();
+        ma.ensam.gestioncentre.ui.UiJob.save(errorLabel.getScene().getRoot(), errorLabel,
+                () -> adminSetupService.createFirstAdmin(name, login, email, password, confirmation), () -> {
+            try {
+                Stage stage = (Stage) createAdminButton.getScene().getWindow();
+                Parent root = FXMLLoader.load(getClass().getResource("/fxml/login.fxml"));
+                stage.setScene(new Scene(root));
+                stage.centerOnScreen();
+            } catch (IOException ex) {
+                errorLabel.setText("Impossible d’ouvrir la page de connexion.");
+            }
+        });
     }
 }

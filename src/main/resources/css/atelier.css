@@ -1,0 +1,150 @@
+.root {
+    -atelier-forest: #183D35;
+    -atelier-ink: #252E3A;
+    -atelier-paper: #F5F3EC;
+    -atelier-sheet: #FBFAF6;
+    -atelier-sage: #DDE8DF;
+    -atelier-rule: #D7D9CF;
+    -atelier-amber: #D99A54;
+    -atelier-muted: #53645C;
+    -fx-font-family: "Work Sans";
+    -fx-background: -atelier-paper;
+    -fx-text-background-color: -atelier-ink;
+    -fx-text-base-color: -atelier-ink;
+    -fx-accent: -atelier-forest;
+    -fx-focus-color: -atelier-forest;
+    -fx-faint-focus-color: transparent;
+}
+.button:armed { -fx-opacity: 0.86; }
+.root .button:focus-visible, .root .toggle-button:focus-visible,
+.root .hyperlink:focus-visible, .root .check-box:focus-visible {
+    -fx-effect: dropshadow(gaussian, -atelier-amber, 3, 1, 0, 0);
+}
+.add-user-dialog .text-field:focused, .add-user-dialog .combo-box:focused {
+    -fx-border-color: -atelier-forest;
+}
+.admin-page .filter-label, .facture-field-label {
+    -fx-text-fill: -atelier-muted;
+    -fx-font-size: 13px;
+}
+.admin-page .filter-combo, .admin-page .search-field {
+    -fx-background-color: -atelier-sheet;
+    -fx-border-color: -atelier-rule;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-padding: 8;
+    -fx-font-size: 14px;
+}
+.admin-page .filter-combo:focused, .admin-page .search-field:focused {
+    -fx-border-color: -atelier-forest;
+}
+.dashboard-page .outline-button, .admin-page .outline-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -atelier-rule;
+    -fx-text-fill: -atelier-forest;
+    -fx-padding: 9 14;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+.dashboard-page .outline-button:hover, .admin-page .outline-button:hover { -fx-background-color: -atelier-sage; }
+.admin-page .users-card, .facture-page .facture-card {
+    -fx-background-color: -atelier-sheet;
+    -fx-border-color: -atelier-rule;
+    -fx-border-radius: 10;
+    -fx-padding: 18;
+    -fx-background-radius: 10;
+}
+.admin-page .table-view, .facture-table {
+    -fx-background-color: -atelier-sheet;
+    -fx-table-cell-border-color: transparent;
+    -fx-padding: 0;
+}
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: -atelier-sage;
+    -fx-size: 40;
+}
+.table-view .column-header .label {
+    -fx-alignment: center-left;
+    -fx-padding: 0 10;
+    -fx-font-size: 13px;
+    -fx-text-fill: -atelier-forest;
+}
+.table-view .table-row-cell { -fx-background-color: -atelier-sheet; }
+.table-view .table-row-cell:filled { -fx-border-color: transparent transparent -atelier-rule transparent; }
+.table-view .table-row-cell:filled:hover { -fx-background-color: -atelier-paper; }
+.table-view .table-row-cell:filled:selected { -fx-background-color: -atelier-sage; }
+.table-view .table-cell, .table-row-cell:selected .table-cell {
+    -fx-text-fill: -atelier-ink;
+    -fx-padding: 8 10;
+    -fx-alignment: center-left;
+    -fx-font-size: 13px;
+}
+.table-view .placeholder .label {
+    -fx-text-fill: -atelier-muted;
+    -fx-background-image: url("../images/login-decorations.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center top;
+    -fx-background-size: 78 100;
+}
+.primary-button .atelier-glyph, .facture-primary-button .atelier-glyph { -fx-stroke: -atelier-sheet; }
+
+/* Transient surfaces and keyboard selection */
+.tooltip {
+    -fx-font-family: "Work Sans";
+    -fx-font-size: 13px;
+    -fx-background-color: -atelier-ink;
+    -fx-text-fill: -atelier-sheet;
+    -fx-padding: 6 10;
+    -fx-background-radius: 4;
+}
+.context-menu, .combo-box-popup .list-view {
+    -fx-background-color: -atelier-rule, -atelier-sheet;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(24,61,53,0.12), 12, 0, 0, 3);
+}
+.combo-box-popup .list-cell, .context-menu .menu-item {
+    -fx-padding: 8 12;
+    -fx-background-color: -atelier-sheet;
+    -fx-text-fill: -atelier-ink;
+}
+.combo-box-popup .list-cell:filled:hover, .context-menu .menu-item:focused { -fx-background-color: -atelier-sage; }
+.context-menu .menu-item:focused .label { -fx-text-fill: -atelier-forest; }
+.combo-box-popup .list-cell:filled:selected { -fx-background-color: -atelier-forest; -fx-text-fill: -atelier-sheet; }
+.text-input { -fx-prompt-text-fill: #65736F; -fx-highlight-fill: -atelier-forest; -fx-highlight-text-fill: -atelier-sheet; }
+.date-picker .arrow-button { -fx-background-color: -atelier-sage; }
+.date-picker:focused { -fx-border-color: -atelier-forest; }
+.table-view .placeholder .label { -fx-font-size: 14px; -fx-padding: 106 12 10; -fx-wrap-text: true; }
+.table-view .column-header:hover { -fx-background-color: derive(-atelier-sage, -5%); }
+.table-view .scroll-bar .thumb { -fx-background-color: #A1B4AA; -fx-background-radius: 4; }
+.button:disabled { -fx-opacity: 0.58; }
+.root .table-view .icon-action {
+    -fx-background-color: transparent;
+    -fx-padding: 7;
+    -fx-cursor: hand;
+}
+.root .table-view .icon-action:hover { -fx-background-color: -atelier-sage; }
+.icon-action.deactivate-button .atelier-glyph { -fx-stroke: #A13A30; }
+.root .table-view .icon-action.deactivate-button:hover { -fx-background-color: #F8E8E5; }
+.person-panel {
+    -fx-padding: 25 14; -fx-pref-width: 194; -fx-min-width: 170; -fx-max-width: 210;
+    -fx-background-color: -atelier-sheet; -fx-background-radius: 10;
+    -fx-border-color: -atelier-rule; -fx-border-radius: 10;
+}
+.person-panel .monogram {
+    -fx-min-width: 78; -fx-min-height: 78; -fx-alignment: center; -fx-font-family: "Fraunces";
+    -fx-text-fill: -atelier-forest; -fx-font-size: 27px; -fx-background-color: -atelier-sage;
+    -fx-background-radius: 50;
+}
+.person-panel .label { -fx-text-alignment: center; }
+.person-panel .separator .line { -fx-border-color: -atelier-rule transparent transparent transparent; }
+.person-panel .outline-button { -fx-max-width: infinity; }
+.facture-table .table-cell { -fx-padding: 8 5; }
+.facture-table .facture-danger-button .atelier-glyph { -fx-stroke: #9F332C; }
+.table-view .table-row-cell:filled:selected { -fx-border-color: transparent transparent -atelier-rule -atelier-forest; }
+.table-view .placeholder .label:pending {
+    -fx-background-image: null;
+    -fx-padding: 15;
+    -fx-text-alignment: center;
+}

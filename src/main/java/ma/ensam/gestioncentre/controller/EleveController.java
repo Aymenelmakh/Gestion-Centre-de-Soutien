@@ -1,5 +1,9 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -17,7 +21,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -26,12 +29,8 @@ import javafx.stage.Window;
 import ma.ensam.gestioncentre.model.Eleve;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EleveService;
-import ma.ensam.gestioncentre.util.CustomDialog;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 public class EleveController {
@@ -89,7 +88,10 @@ public class EleveController {
                 || "SECRETAIRE".equals(currentUser.getRole()));
     }
 
+    @FXML private ma.ensam.gestioncentre.ui.PersonPanel profile;
+
     private void configureTable() {
+        profile.connect(elevesTable, Eleve::getNomComplet, Eleve::getNiveau, "Parents liés", this::openParentsDialog);
 
         nomColumn.setCellValueFactory(
                 new PropertyValueFactory<>("nom")
@@ -103,14 +105,14 @@ public class EleveController {
                 new PropertyValueFactory<>("niveau")
         );
 
-        actionsColumn.setMinWidth(330);
-        actionsColumn.setPrefWidth(330);
+        actionsColumn.setMinWidth(186);
+        actionsColumn.setPrefWidth(186);
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
 
             private final Button parentsButton = new Button("Parents");
-            private final Button editButton = new Button("Modifier");
-            private final Button deleteButton = new Button("Supprimer");
+            private final Button editButton = AtelierIcon.action("edit", "Modifier");
+            private final Button deleteButton = AtelierIcon.action("trash", "Supprimer");
 
             {
                 parentsButton.getStyleClass().add("reset-button");
@@ -152,59 +154,29 @@ public class EleveController {
     }
 
     // Remplit la liste des niveaux du filtre à partir de la base
+    private final UiJob levels = new UiJob();
+
     private void refreshNiveaux() {
-
-        String previous = niveauFilter.getValue();
-
-        try {
-            List<String> items = new ArrayList<>();
-            items.add(ALL_LEVELS);
-            items.addAll(eleveService.findNiveaux());
-
-            niveauFilter.setItems(FXCollections.observableArrayList(items));
-
-            if (previous != null && items.contains(previous)) {
-                niveauFilter.setValue(previous);
-            } else {
-                niveauFilter.setValue(ALL_LEVELS);
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            niveauFilter.setItems(
-                    FXCollections.observableArrayList(ALL_LEVELS)
-            );
-            niveauFilter.setValue(ALL_LEVELS);
-        }
+        levels.read(niveauFilter, eleveService::findNiveaux, values -> {
+            String previous = niveauFilter.getValue();
+            niveauFilter.getItems().setAll(ALL_LEVELS);
+            niveauFilter.getItems().addAll(values);
+            niveauFilter.setValue(previous != null && values.contains(previous) ? previous : ALL_LEVELS);
+        }, error -> niveauFilter.setPromptText("Niveaux indisponibles"));
     }
 
+    private final UiJob results = new UiJob();
+
     private void loadEleves() {
-
-        try {
-            String selected = niveauFilter.getValue();
-            String niveau = (selected == null || ALL_LEVELS.equals(selected))
-                    ? ""
-                    : selected;
-
-            List<Eleve> eleves = eleveService.search(
-                    searchField.getText(),
-                    niveau
-            );
-
-            elevesTable.setItems(
-                    FXCollections.observableArrayList(eleves)
-            );
-
-            int count = eleves.size();
-
-            eleveCountLabel.setText(
-                    count + (count <= 1 ? " élève" : " élèves")
-            );
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            eleveCountLabel.setText("Erreur lors du chargement des élèves");
-        }
+        String term = searchField.getText();
+        String niveau = ALL_LEVELS.equals(niveauFilter.getValue()) || niveauFilter.getValue() == null ? "" : niveauFilter.getValue();
+        eleveCountLabel.setText("Chargement…");
+        results.submit(elevesTable, !term.isEmpty(), () -> eleveService.search(term, niveau), rows -> {
+            elevesTable.setItems(FXCollections.observableArrayList(rows));
+            elevesTable.sort();
+            if (!rows.isEmpty()) elevesTable.getSelectionModel().selectFirst();
+            eleveCountLabel.setText(rows.size() + " élève" + (rows.size() > 1 ? "s" : ""));
+        }, error -> eleveCountLabel.setText("Chargement impossible"));
     }
 
     @FXML
@@ -215,23 +187,7 @@ public class EleveController {
     // Ouvre la page de gestion des parents dans la zone de contenu principale
     @FXML
     private void handleOpenParents() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/parents-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            ParentController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des parents.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("parents-view");
     }
 
     // Fenêtre des parents d'un élève (lier, délier, payeur, créer)
@@ -259,7 +215,7 @@ public class EleveController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -296,7 +252,7 @@ public class EleveController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             refreshNiveaux();
             loadEleves();
@@ -311,7 +267,7 @@ public class EleveController {
 
         Window owner = elevesTable.getScene().getWindow();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle("Supprimer un élève");
         confirm.setHeaderText(null);
@@ -325,24 +281,14 @@ public class EleveController {
             return;
         }
 
-        try {
-            eleveService.deleteEleve(currentUser, eleve.getId());
-
+        UiJob.change(pageRoot, () -> eleveService.deleteEleve(currentUser, eleve.getId()), () -> {
             refreshNiveaux();
             loadEleves();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de supprimer l'élève.");
-        }
+        });
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des élèves");
         alert.setHeaderText(null);
         alert.setContentText(message);

@@ -1,13 +1,14 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.sql.SQLException;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.IntStream;
 
 import javafx.beans.property.SimpleStringProperty;
@@ -115,11 +116,11 @@ public class FactureController {
         });
 
         actionsColumn.setCellFactory(col -> new TableCell<>() {
-            private final Button encaisser = bouton("Encaisser");
-            private final Button modifier = bouton("Modifier");
-            private final Button recu = bouton("Reçu PDF");
-            private final Button annuler = bouton("Annuler");
-            private final HBox box = new HBox(6, encaisser, modifier, recu, annuler);
+            private final Button encaisser = AtelierIcon.action("credit", "Encaisser");
+            private final Button modifier = AtelierIcon.action("edit", "Modifier");
+            private final Button recu = AtelierIcon.action("download", "Reçu PDF");
+            private final Button annuler = AtelierIcon.action("cancel", "Annuler la facture");
+            private final HBox box = new HBox(2, encaisser, modifier, recu, annuler);
 
             {
                 annuler.getStyleClass().add("facture-danger-button");
@@ -128,73 +129,6 @@ public class FactureController {
                 recu.setOnAction(e -> handleRecu(getTableView().getItems().get(getIndex())));
                 annuler.setOnAction(e -> handleAnnuler(getTableView().getItems().get(getIndex())));
             }
-                // ------------------------------------------------------------------
-    // Modification de la remise
-    // ------------------------------------------------------------------
-
-    private void handleModifier(Facture facture) {
-
-        TextField remiseField = new TextField(
-                facture.getRemise().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
-        TextField motifField = new TextField(
-                facture.getMotifRemise() == null ? "" : facture.getMotifRemise());
-        motifField.setPromptText("Motif (ex. Promotion rentrée, fratrie)");
-
-        Label brutLabel = new Label("Montant brut : " + montant(facture.getMontantBrut()));
-        Label totalLabel = new Label();
-        totalLabel.getStyleClass().add("facture-total");
-        Label erreurLabel = new Label();
-        erreurLabel.getStyleClass().add("facture-error");
-
-        Runnable apercu = () -> {
-            try {
-                BigDecimal r = remiseField.getText() == null || remiseField.getText().isBlank()
-                        ? BigDecimal.ZERO : lireMontant(remiseField.getText());
-                totalLabel.setText("Nouveau total : "
-                        + montant(facture.getMontantBrut().subtract(r)));
-                erreurLabel.setText("");
-            } catch (IllegalArgumentException ex) {
-                totalLabel.setText("");
-                erreurLabel.setText(ex.getMessage());
-            }
-        };
-        remiseField.textProperty().addListener((o, a, b) -> apercu.run());
-        apercu.run();
-
-        VBox contenu = new VBox(14,
-                brutLabel,
-                champ("Remise totale (MAD)", remiseField),
-                champ("Motif", motifField),
-                totalLabel, erreurLabel);
-        contenu.setPadding(new Insets(10));
-        contenu.setPrefWidth(420);
-
-        Dialog<ButtonType> dialog = creerDialogue("Modifier la facture",
-                facture.getNumero() + " - " + facture.getEleveNom(), contenu);
-        ButtonType okType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, okType);
-
-        Button ok = (Button) dialog.getDialogPane().lookupButton(okType);
-        ok.getStyleClass().add("facture-primary-button");
-        ok.addEventFilter(ActionEvent.ACTION, event -> {
-            try {
-                BigDecimal r = remiseField.getText() == null || remiseField.getText().isBlank()
-                        ? BigDecimal.ZERO : lireMontant(remiseField.getText());
-                service.modifierRemise(currentUser, facture.getId(), r, motifField.getText());
-            } catch (IllegalArgumentException ex) {
-                erreurLabel.setText(ex.getMessage());
-                event.consume();
-            } catch (SQLException ex) {
-                erreurLabel.setText("Erreur base de données.");
-                ex.printStackTrace();
-                event.consume();
-            }
-        });
-
-        if (dialog.showAndWait().filter(b -> b == okType).isPresent()) {
-            refresh();
-        }
-    }
 
             @Override
             protected void updateItem(Void item, boolean empty) {
@@ -237,21 +171,18 @@ public class FactureController {
         refresh();
     }
 
+    private final UiJob results = new UiJob();
+
     private void refresh() {
-        if (currentUser == null) {
-            return;
-        }
-        try {
-            List<Facture> factures =
-                    service.search(currentUser, searchField.getText(), selectedStatut());
-            factureTable.setItems(FXCollections.observableArrayList(factures));
-            countLabel.setText(factures.size() + (factures.size() > 1 ? " factures" : " facture"));
-        } catch (IllegalArgumentException e) {
-            erreur(e.getMessage());
-        } catch (SQLException e) {
-            erreur("Impossible de charger les factures.");
-            e.printStackTrace();
-        }
+        if (currentUser == null) return;
+        String term = searchField.getText();
+        var status = selectedStatut();
+        countLabel.setText("Chargement…");
+        results.submit(factureTable, !term.isEmpty(), () -> service.search(currentUser, term, status), rows -> {
+            factureTable.setItems(FXCollections.observableArrayList(rows));
+            factureTable.sort();
+            countLabel.setText(rows.size() + " facture" + (rows.size() > 1 ? "s" : ""));
+        }, error -> countLabel.setText("Chargement impossible"));
     }
 
     private StatutFacture selectedStatut() {
@@ -262,18 +193,22 @@ public class FactureController {
     // ------------------------------------------------------------------
     // Nouvelle facture
     // ------------------------------------------------------------------
-         @FXML
-    private void handleNouvelleFacture() {
+    private record Choices(List<Eleve> students, List<Cours> courses) {}
 
-        List<Eleve> eleves;
-        List<Cours> coursListe;
-        try {
-            eleves = eleveService.findAll();
-            coursListe = service.findCours(currentUser);
-        } catch (SQLException | IllegalArgumentException e) {
+    @FXML
+    private void handleNouvelleFacture() {
+        Node page = factureTable.getParent().getParent();
+        page.setDisable(true);
+        new UiJob().read(page, () -> new Choices(eleveService.findAll(), service.findCours(currentUser)), values -> {
+            page.setDisable(false);
+            showInvoiceForm(values.students(), values.courses());
+        }, error -> {
+            page.setDisable(false);
             erreur("Impossible de charger les données.");
-            return;
-        }
+        });
+    }
+
+    private void showInvoiceForm(List<Eleve> eleves, List<Cours> coursListe) {
         if (eleves.isEmpty()) {
             erreur("Créez d'abord au moins un élève.");
             return;
@@ -492,23 +427,25 @@ public class FactureController {
                 BigDecimal valeur = typeBox.getValue() == TypeRemise.AUCUNE
                         ? null : lireMontant(valeurField.getText());
 
-                if (coursBox.getValue() != null) {
-                    service.creerFactureCours(currentUser, eleve.getId(),
-                            coursBox.getValue().getId(),
-                            debutBox.getValue(), finBox.getValue(),
-                            typeBox.getValue(), valeur, motifField.getText());
-                } else {
-                    service.creerFactureMensuelle(currentUser, eleve.getId(),
-                            prestationField.getText(), lireMontant(tarifField.getText()),
-                            debutBox.getValue(), finBox.getValue(),
-                            typeBox.getValue(), valeur, motifField.getText());
-                }
+                var cours = coursBox.getValue();
+                var debut = debutBox.getValue();
+                var fin = finBox.getValue();
+                var type = typeBox.getValue();
+                var motif = motifField.getText();
+                var prestation = prestationField.getText();
+                var tarif = cours == null ? lireMontant(tarifField.getText()) : null;
+                event.consume();
+                UiJob.save(dialog.getDialogPane(), erreurLabel, () -> {
+                    if (cours != null) {
+                        service.creerFactureCours(currentUser, eleve.getId(), cours.getId(),
+                                debut, fin, type, valeur, motif);
+                    } else {
+                        service.creerFactureMensuelle(currentUser, eleve.getId(), prestation,
+                                tarif, debut, fin, type, valeur, motif);
+                    }
+                }, () -> dialog.setResult(creerType));
             } catch (IllegalArgumentException ex) {
                 erreurLabel.setText(ex.getMessage());
-                event.consume();
-            } catch (SQLException ex) {
-                erreurLabel.setText("Erreur base de données.");
-                ex.printStackTrace();
                 event.consume();
             }
         });
@@ -555,14 +492,14 @@ public class FactureController {
         ok.getStyleClass().add("facture-primary-button");
         ok.addEventFilter(ActionEvent.ACTION, event -> {
             try {
-                service.enregistrerPaiement(currentUser, facture.getId(),
-                        lireMontant(montantField.getText()), modeBox.getValue());
+                var montant = lireMontant(montantField.getText());
+                var mode = modeBox.getValue();
+                event.consume();
+                UiJob.save(dialog.getDialogPane(), erreurLabel,
+                        () -> service.enregistrerPaiement(currentUser, facture.getId(), montant, mode),
+                        () -> dialog.setResult(okType));
             } catch (IllegalArgumentException ex) {
                 erreurLabel.setText(ex.getMessage());
-                event.consume();
-            } catch (SQLException ex) {
-                erreurLabel.setText("Erreur base de données.");
-                ex.printStackTrace();
                 event.consume();
             }
         });
@@ -577,7 +514,7 @@ public class FactureController {
     // ------------------------------------------------------------------
 
     private void handleAnnuler(Facture facture) {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+        Alert confirmation = new AtelierAlert(Alert.AlertType.CONFIRMATION,
                 "Annuler la facture " + facture.getNumero() + " ?",
                 ButtonType.YES, ButtonType.NO);
         confirmation.setHeaderText(null);
@@ -585,15 +522,7 @@ public class FactureController {
         if (confirmation.showAndWait().filter(b -> b == ButtonType.YES).isEmpty()) {
             return;
         }
-        try {
-            service.annulerFacture(currentUser, facture.getId());
-            refresh();
-        } catch (IllegalArgumentException e) {
-            erreur(e.getMessage());
-        } catch (SQLException e) {
-            erreur("Erreur base de données.");
-            e.printStackTrace();
-        }
+        UiJob.change(factureTable, () -> service.annulerFacture(currentUser, facture.getId()), this::refresh);
     }
 
     // ------------------------------------------------------------------
@@ -601,39 +530,20 @@ public class FactureController {
     // ------------------------------------------------------------------
 
     private void handleRecu(Facture ligneTable) {
-        try {
-            Optional<Facture> complete = service.findById(currentUser, ligneTable.getId());
-            if (complete.isEmpty()) {
-                erreur("Facture introuvable.");
-                return;
-            }
-            Facture facture = complete.get();
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Enregistrer le reçu");
+        chooser.setInitialFileName("recu-" + ligneTable.getNumero() + ".pdf");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        File fichier = chooser.showSaveDialog(factureTable.getScene().getWindow());
+        if (fichier == null) return;
+
+        UiJob.change(factureTable, () -> {
+            Facture facture = service.findById(currentUser, ligneTable.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Facture introuvable."));
             List<Paiement> paiements = service.findPaiements(currentUser, facture.getId());
             Parent payeur = service.findPayeur(facture.getEleveId()).orElse(null);
-
-            FileChooser chooser = new FileChooser();
-            chooser.setTitle("Enregistrer le reçu");
-            chooser.setInitialFileName("recu-" + facture.getNumero() + ".pdf");
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF", "*.pdf"));
-
-            File fichier = chooser.showSaveDialog(factureTable.getScene().getWindow());
-            if (fichier == null) {
-                return;
-            }
-
             PDFUtil.genererRecu(facture, paiements, payeur, fichier);
-
-            Alert ok = new Alert(Alert.AlertType.INFORMATION,
-                    "Reçu enregistré :\n" + fichier.getAbsolutePath());
-            ok.setHeaderText(null);
-            ok.showAndWait();
-
-        } catch (IllegalArgumentException e) {
-            erreur(e.getMessage());
-        } catch (SQLException | IOException e) {
-            erreur("Impossible de générer le reçu.");
-            e.printStackTrace();
-        }
+        }, () -> new AtelierAlert(Alert.AlertType.INFORMATION, "Reçu enregistré dans " + fichier.getAbsolutePath()).show());
     }
 
     // ------------------------------------------------------------------
@@ -669,6 +579,7 @@ public class FactureController {
 
         // Ordre des boutons : Annuler à gauche, action principale à droite
         dialog.setOnShown(e -> {
+            AtelierMotion.openDialog(pane);
             Node barre = pane.lookup(".button-bar");
             if (barre instanceof ButtonBar bar) {
                 bar.setButtonOrder(ButtonBar.BUTTON_ORDER_NONE);
@@ -693,10 +604,76 @@ public class FactureController {
     }
 
     private Button bouton(String texte) {
-        Button b = new Button(texte);
-        b.getStyleClass().add("facture-action-button");
-        return b;
+        Button button = new Button(texte);
+        button.getStyleClass().add("facture-action-button");
+        return button;
     }
+
+    private void handleModifier(Facture facture) {
+
+        TextField remiseField = new TextField(
+                facture.getRemise().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        TextField motifField = new TextField(
+                facture.getMotifRemise() == null ? "" : facture.getMotifRemise());
+        motifField.setPromptText("Motif (ex. Promotion rentrée, fratrie)");
+
+        Label brutLabel = new Label("Montant brut : " + montant(facture.getMontantBrut()));
+        Label totalLabel = new Label();
+        totalLabel.getStyleClass().add("facture-total");
+        Label erreurLabel = new Label();
+        erreurLabel.getStyleClass().add("facture-error");
+
+        Runnable apercu = () -> {
+            try {
+                BigDecimal r = remiseField.getText() == null || remiseField.getText().isBlank()
+                        ? BigDecimal.ZERO : lireMontant(remiseField.getText());
+                totalLabel.setText("Nouveau total : "
+                        + montant(facture.getMontantBrut().subtract(r)));
+                erreurLabel.setText("");
+            } catch (IllegalArgumentException ex) {
+                totalLabel.setText("");
+                erreurLabel.setText(ex.getMessage());
+            }
+        };
+        remiseField.textProperty().addListener((o, a, b) -> apercu.run());
+        apercu.run();
+
+        VBox contenu = new VBox(14,
+                brutLabel,
+                champ("Remise totale (MAD)", remiseField),
+                champ("Motif", motifField),
+                totalLabel, erreurLabel);
+        contenu.setPadding(new Insets(10));
+        contenu.setPrefWidth(420);
+
+        Dialog<ButtonType> dialog = creerDialogue("Modifier la facture",
+                facture.getNumero() + " - " + facture.getEleveNom(), contenu);
+        ButtonType okType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, okType);
+
+        Button ok = (Button) dialog.getDialogPane().lookupButton(okType);
+        ok.getStyleClass().add("facture-primary-button");
+        ok.addEventFilter(ActionEvent.ACTION, event -> {
+            try {
+                BigDecimal r = remiseField.getText() == null || remiseField.getText().isBlank()
+                        ? BigDecimal.ZERO : lireMontant(remiseField.getText());
+                String motif = motifField.getText();
+                event.consume();
+                UiJob.save(dialog.getDialogPane(), erreurLabel,
+                        () -> service.modifierRemise(currentUser, facture.getId(), r, motif),
+                        () -> dialog.setResult(okType));
+            } catch (IllegalArgumentException ex) {
+                erreurLabel.setText(ex.getMessage());
+                event.consume();
+            }
+        });
+
+        if (dialog.showAndWait().filter(b -> b == okType).isPresent()) {
+            refresh();
+        }
+    }
+
+
 
     /** Accepte "250", "250.50" et "250,50". */
     private BigDecimal lireMontant(String texte) {
@@ -715,7 +692,7 @@ public class FactureController {
     }
 
     private void erreur(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, message);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR, message);
         alert.setHeaderText(null);
         alert.showAndWait();
     }

@@ -2,6 +2,8 @@
 package ma.ensam.gestioncentre.controller;
 
 import javafx.fxml.FXML;
+import javafx.concurrent.Task;
+import javafx.scene.layout.VBox;
 import ma.ensam.gestioncentre.util.CustomDialog;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -9,7 +11,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
-import javafx.scene.text.Font;
+import ma.ensam.gestioncentre.ui.AtelierFonts;
 import javafx.css.PseudoClass;
 import javafx.scene.control.Label;
 import ma.ensam.gestioncentre.model.User;
@@ -29,18 +31,7 @@ import java.util.prefs.BackingStoreException;
 
 public class LoginController {
 
-    static {
-        for (String file : new String[]{
-                "WorkSans-Regular.ttf", "WorkSans-Bold.ttf",
-                "Fraunces-Regular.ttf", "Fraunces-Bold.ttf",
-                "FrauncesDisplay-Regular.ttf"}) {
-
-            Font.loadFont(
-                    LoginController.class.getResourceAsStream("/fonts/" + file),
-                    12
-            );
-        }
-    }
+    static { AtelierFonts.load(); }
 
     @FXML
     private TextField identifierField;
@@ -63,6 +54,8 @@ public class LoginController {
     @FXML
     private Button loginButton;
 
+    @FXML private VBox loginForm;
+
     private static final PseudoClass ERROR =
             PseudoClass.getPseudoClass("error");
 
@@ -81,6 +74,10 @@ public class LoginController {
 
     @FXML
     public void initialize() {
+        ma.ensam.gestioncentre.ui.AtelierMotion.install(loginForm);
+        loginForm.sceneProperty().addListener((o, old, scene) -> {
+            if (scene != null) ma.ensam.gestioncentre.ui.AtelierMotion.reveal(loginForm);
+        });
         passwordVisibleField.textProperty()
                 .bindBidirectional(passwordField.textProperty());
 
@@ -114,6 +111,7 @@ public class LoginController {
     private void handleTogglePassword() {
 
         boolean show = togglePasswordButton.isSelected();
+        togglePasswordButton.setAccessibleText(show ? "Masquer le mot de passe" : "Afficher le mot de passe");
 
         passwordVisibleField.setVisible(show);
         passwordVisibleField.setManaged(show);
@@ -129,66 +127,56 @@ public class LoginController {
 
     @FXML
     private void handleLogin() {
-        if (!validateInputs()) {
+        if (loginForm.isDisabled() || !validateInputs()) {
             return;
         }
 
         String login = identifierField.getText().trim();
         String password = passwordField.getText();
 
+        Task<Optional<User>> request = new Task<>() {
+            @Override protected Optional<User> call() throws SQLException {
+                return authService.authenticate(login, password);
+            }
+        };
+        loginForm.setDisable(true);
+        loginButton.setText("Connexion en cours…");
+        request.setOnSucceeded(e -> {
+            finishLoginRequest();
+            if (request.getValue().isEmpty()) {
+                showPasswordError("Identifiant ou mot de passe incorrect.");
+                return;
+            }
+            saveRememberedLogin(login);
+            openCentre(request.getValue().get());
+        });
+        request.setOnFailed(e -> {
+            finishLoginRequest();
+            CustomDialog.showInfo(loginForm.getScene().getWindow(), "Connexion indisponible",
+                    "Impossible de joindre la base de données. Réessayez dans un instant.");
+        });
+        Thread.ofVirtual().name("centre-login").start(request);
+    }
+
+    private void finishLoginRequest() {
+        loginForm.setDisable(false);
+        loginButton.setText("Se connecter");
+    }
+
+    private void openCentre(User user) {
         try {
-
-            Optional<User> result = authService.authenticate(login, password);
-
-            if (result.isPresent()) {
-
-                User user = result.get();
-                saveRememberedLogin(login);
-
-                try {
-                    FXMLLoader loader = new FXMLLoader(
-                            getClass().getResource("/fxml/MainView.fxml")
-                    );
-
-                    Parent root = loader.load();
-
-                    MainViewController controller = loader.getController();
-
-                    controller.setUser(user);
-
-                    Stage stage = (Stage) loginButton.getScene().getWindow();
-
-                    Scene scene = new Scene(root);
-
-                    stage.setScene(scene);
-                    stage.setTitle("Gestion Centre de Soutien");
-                    stage.setMaximized(true);
-
-                } catch (IOException e) {
-                    e.printStackTrace();
-
-                    CustomDialog.showInfo(
-                            loginButton.getScene().getWindow(),
-                            "Navigation Error",
-                            "Unable to open the main application."
-                    );
-                }
-            }
-
-            else {
-
-                showPasswordError("Invalid identifier or password.");
-            }
-
-        } catch (SQLException e) {
-
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/MainView.fxml"));
+            Parent root = loader.load();
+            MainViewController controller = loader.getController();
+            controller.setUser(user);
+            Stage stage = (Stage) loginButton.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle("Gestion Centre de Soutien");
+            stage.setMaximized(true);
+        } catch (IOException e) {
             e.printStackTrace();
-
-            CustomDialog.showInfo(
-                    loginButton.getScene().getWindow(),
-                    "Database Error",
-                    "Unable to connect to the database. Please try again later."
-            );
+            CustomDialog.showInfo(loginButton.getScene().getWindow(), "Ouverture impossible",
+                    "Impossible d’ouvrir votre espace de gestion.");
         }
     }
 
@@ -202,17 +190,6 @@ public class LoginController {
         );
     }
 
-    @FXML
-    private void handleGoogleLogin() {
-
-        CustomDialog.showInfo(
-                loginButton.getScene().getWindow(),
-                "Connexion Google",
-                "L'authentification Google n'est pas encore configurée."
-        );
-    }
-
-
     private boolean validateInputs() {
 
         boolean valid = true;
@@ -223,19 +200,19 @@ public class LoginController {
         // Identifier validation
         if (identifier.isBlank()) {
 
-            showIdentifierError("Please enter your identifier or email.");
+            showIdentifierError("Saisissez votre identifiant ou votre e-mail.");
             valid = false;
 
         } else if (identifier.contains("@") && !isValidEmail(identifier)) {
 
-            showIdentifierError("Please enter a valid email address.");
+            showIdentifierError("Saisissez une adresse e-mail valide.");
             valid = false;
         }
 
         // Password validation
         if (password.isBlank()) {
 
-            showPasswordError("Please enter your password.");
+            showPasswordError("Saisissez votre mot de passe.");
             valid = false;
         }
 
@@ -249,6 +226,7 @@ public class LoginController {
 
     private void showIdentifierError(String message) {
 
+        ma.ensam.gestioncentre.ui.AtelierMotion.reveal(identifierError);
         identifierError.setText(message);
         identifierError.setVisible(true);
         identifierError.setManaged(true);
@@ -258,6 +236,7 @@ public class LoginController {
 
     private void showPasswordError(String message) {
 
+        ma.ensam.gestioncentre.ui.AtelierMotion.reveal(passwordError);
         passwordError.setText(message);
         passwordError.setVisible(true);
         passwordError.setManaged(true);
