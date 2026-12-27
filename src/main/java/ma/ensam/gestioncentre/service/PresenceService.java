@@ -10,6 +10,8 @@ import ma.ensam.gestioncentre.model.LignePresence;
 import ma.ensam.gestioncentre.model.Seance;
 import ma.ensam.gestioncentre.model.StatutPresence;
 import ma.ensam.gestioncentre.model.User;
+import ma.ensam.gestioncentre.model.Cours;
+import ma.ensam.gestioncentre.model.Creneau;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -29,6 +31,8 @@ public class PresenceService {
     private final PresenceDAO presenceDAO = new PresenceDAO();
     private final InscriptionDAO inscriptionDAO = new InscriptionDAO();
     private final EleveService eleveService = new EleveService();
+    private final CoursService coursService = new CoursService();
+    private final CreneauService creneauService = new CreneauService();
 
     /** Génère les séances d'un créneau sur une période. Retourne le nombre de séances créées. */
     public int genererSeances(User user, int creneauId, LocalDate debut, LocalDate fin) throws SQLException {
@@ -39,10 +43,9 @@ public class PresenceService {
         if (debut.plusDays(366).isBefore(fin)) {
             throw new IllegalArgumentException("La période ne peut pas dépasser un an.");
         }
-        Integer jour = seanceDAO.findJourSemaine(creneauId);
-        if (jour == null) {
-            throw new IllegalArgumentException("Créneau introuvable.");
-        }
+        int jour = creneauService.trouverCreneauParId(creneauId)
+            .orElseThrow(() -> new IllegalArgumentException("Créneau introuvable."))
+            .getJourSemaine();
         int crees = 0;
         for (LocalDate d = debut; !d.isAfter(fin); d = d.plusDays(1)) {
             if (d.getDayOfWeek().getValue() == jour && seanceDAO.creerSiAbsente(creneauId, d)) {
@@ -55,7 +58,12 @@ public class PresenceService {
     /** Génère les séances de tous les créneaux d'un cours sur une période. */
     public int genererSeancesCours(User user, int coursId, LocalDate debut, LocalDate fin) throws SQLException {
         verifierAdminOuSecretaire(user);
-        List<Integer> creneaux = seanceDAO.findCreneauIdsByCours(coursId);
+        List<Integer> creneaux = new ArrayList<>();
+        for (Creneau c : creneauService.listerCreneaux()) {
+            if (c.getCoursId() == coursId) {
+                creneaux.add(c.getId());
+            }
+        }
         if (creneaux.isEmpty()) {
             throw new IllegalArgumentException(
                     "Ce cours n'a aucun créneau : planifiez-le d'abord (salles et planning).");
@@ -152,7 +160,8 @@ public class PresenceService {
         }
         if (user != null && "ENSEIGNANT".equals(user.getRole())) {
             Integer monId = user.getEnseignantId();
-            Integer enseignantDuCours = inscriptionDAO.findEnseignantIdDuCours(coursId);
+            Integer enseignantDuCours = coursService.findById(coursId)
+                .map(Cours::getEnseignantId).orElse(null);
             if (monId != null && monId.equals(enseignantDuCours)) {
                 return;
             }

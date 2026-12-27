@@ -7,6 +7,8 @@ import ma.ensam.gestioncentre.model.Inscription;
 import ma.ensam.gestioncentre.model.LigneInscription;
 import ma.ensam.gestioncentre.model.StatutInscription;
 import ma.ensam.gestioncentre.model.User;
+import ma.ensam.gestioncentre.model.Cours;
+import java.util.Comparator;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -16,6 +18,7 @@ public class InscriptionService {
 
     private final InscriptionDAO inscriptionDAO = new InscriptionDAO();
     private final EleveService eleveService = new EleveService();
+    private final CoursService coursService = new CoursService();
 
     /** ADMIN et SECRETAIRE : écriture ; ENSEIGNANT : consultation (vérifié ici, pas seulement dans l'UI). */
     public void inscrire(User user, int eleveId, int coursId) throws SQLException {
@@ -53,34 +56,33 @@ public class InscriptionService {
 
     /** Places restantes (jamais négatif). Utilisable par les parties 6 et 7. */
     public int placesRestantes(int coursId) throws SQLException {
-        Integer capacite = inscriptionDAO.findCapaciteMax(coursId);
-        if (capacite == null) {
-            throw new IllegalArgumentException("Cours introuvable.");
-        }
-        return Math.max(0, capacite - inscriptionDAO.countActives(coursId));
+        return Math.max(0, capaciteMax(coursId) - inscriptionDAO.countActives(coursId));
     }
 
     /** Cours visibles : tous pour ADMIN/SECRETAIRE, uniquement les siens pour un ENSEIGNANT. */
     public List<CoursOption> listerCoursAccessibles(User user) throws SQLException {
         if (user == null) {
-            return List.of();
+             return List.of();
         }
-        if ("ADMIN".equals(user.getRole()) || "SECRETAIRE".equals(user.getRole())) {
-            return inscriptionDAO.findCoursOptions(null);
-        }
+        boolean toutVoir = "ADMIN".equals(user.getRole()) || "SECRETAIRE".equals(user.getRole());
+        boolean enseignant = "ENSEIGNANT".equals(user.getRole());
         Integer enseignantId = user.getEnseignantId();
-        if ("ENSEIGNANT".equals(user.getRole()) && enseignantId != null) {
-            return inscriptionDAO.findCoursOptions(enseignantId);
+
+        List<CoursOption> options = new ArrayList<>();
+        for (Cours c : coursService.findAll()) {
+            boolean sien = enseignant && enseignantId != null && enseignantId.equals(c.getEnseignantId());
+            if (toutVoir || sien) {
+                options.add(new CoursOption(c.getId(), c.getIntitule()));
+            }
         }
-        return List.of();
+        options.sort(Comparator.comparing(CoursOption::intitule, String.CASE_INSENSITIVE_ORDER));
+        return options;
     }
 
     public int capaciteMax(int coursId) throws SQLException {
-        Integer capacite = inscriptionDAO.findCapaciteMax(coursId);
-        if (capacite == null) {
-            throw new IllegalArgumentException("Cours introuvable.");
-        }
-        return capacite;
+        return coursService.findById(coursId)
+                .orElseThrow(() -> new IllegalArgumentException("Cours introuvable."))
+                .getCapaciteMax();
     }
 
     public List<LigneInscription> listerLignesParCours(int coursId) throws SQLException {
