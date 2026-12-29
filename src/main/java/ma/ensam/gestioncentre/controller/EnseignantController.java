@@ -1,5 +1,9 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -16,7 +20,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -25,11 +28,8 @@ import javafx.stage.Window;
 import ma.ensam.gestioncentre.model.Enseignant;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EnseignantService;
-import ma.ensam.gestioncentre.util.CustomDialog;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.List;
 import java.util.Optional;
 
 public class EnseignantController {
@@ -80,19 +80,22 @@ public class EnseignantController {
                 || "SECRETAIRE".equals(currentUser.getRole()));
     }
 
+    @FXML private ma.ensam.gestioncentre.ui.PersonPanel profile;
+
     private void configureTable() {
+        profile.connect(enseignantsTable, Enseignant::getNom, Enseignant::getEmail, "Matières", this::openMatieresDialog);
 
         nomColumn.setCellValueFactory(new PropertyValueFactory<>("nom"));
         emailColumn.setCellValueFactory(new PropertyValueFactory<>("email"));
 
-        actionsColumn.setMinWidth(330);
-        actionsColumn.setPrefWidth(330);
+        actionsColumn.setMinWidth(186);
+        actionsColumn.setPrefWidth(186);
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
 
             private final Button matieresButton = new Button("Matières");
-            private final Button editButton = new Button("Modifier");
-            private final Button deleteButton = new Button("Supprimer");
+            private final Button editButton = AtelierIcon.action("edit", "Modifier");
+            private final Button deleteButton = AtelierIcon.action("trash", "Supprimer");
 
             {
                 matieresButton.getStyleClass().add("reset-button");
@@ -133,25 +136,17 @@ public class EnseignantController {
         });
     }
 
+    private final UiJob results = new UiJob();
+
     private void loadEnseignants() {
-
-        try {
-            List<Enseignant> enseignants = enseignantService.search(searchField.getText());
-
-            enseignantsTable.setItems(
-                    FXCollections.observableArrayList(enseignants)
-            );
-
-            int count = enseignants.size();
-
-            enseignantCountLabel.setText(
-                    count + (count <= 1 ? " enseignant" : " enseignants")
-            );
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            enseignantCountLabel.setText("Erreur lors du chargement des enseignants");
-        }
+        String term = searchField.getText();
+        enseignantCountLabel.setText("Chargement…");
+        results.submit(enseignantsTable, !term.isEmpty(), () -> enseignantService.search(term), rows -> {
+            enseignantsTable.setItems(FXCollections.observableArrayList(rows));
+            enseignantsTable.sort();
+            if (!rows.isEmpty()) enseignantsTable.getSelectionModel().selectFirst();
+            enseignantCountLabel.setText(rows.size() + " enseignant" + (rows.size() > 1 ? "s" : ""));
+        }, error -> enseignantCountLabel.setText("Chargement impossible"));
     }
 
     @FXML
@@ -162,44 +157,12 @@ public class EnseignantController {
     // Retour à la page des matières, dans la zone de contenu principale
     @FXML
     private void handleOpenMatieres() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/matieres-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            MatiereController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des matières.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("matieres-view");
     }
         // Ouvre la page des cours dans la zone de contenu principale
     @FXML
     private void handleOpenCours() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/cours-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            CoursController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des cours.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("cours-view");
     }
     // Fenêtre d'attribution des matières d'un enseignant
     private void openMatieresDialog(Enseignant enseignant) {
@@ -226,7 +189,7 @@ public class EnseignantController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -261,7 +224,7 @@ public class EnseignantController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             loadEnseignants();
 
@@ -275,7 +238,7 @@ public class EnseignantController {
 
         Window owner = enseignantsTable.getScene().getWindow();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle("Supprimer un enseignant");
         confirm.setHeaderText(null);
@@ -289,23 +252,13 @@ public class EnseignantController {
             return;
         }
 
-        try {
-            enseignantService.deleteEnseignant(currentUser, enseignant.getId());
-
+        UiJob.change(pageRoot, () -> enseignantService.deleteEnseignant(currentUser, enseignant.getId()), () -> {
             loadEnseignants();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de supprimer l'enseignant.");
-        }
+        });
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des enseignants");
         alert.setHeaderText(null);
         alert.setContentText(message);

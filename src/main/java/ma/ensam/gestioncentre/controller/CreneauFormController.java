@@ -1,5 +1,6 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -17,7 +18,6 @@ import ma.ensam.gestioncentre.service.CoursService;
 import ma.ensam.gestioncentre.service.CreneauService;
 import ma.ensam.gestioncentre.service.SalleService;
 
-import java.sql.SQLException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -65,16 +65,6 @@ public class CreneauFormController {
             titleLabel.setText("Modifier un créneau");
             descriptionLabel.setText("Mettez à jour les informations du créneau.");
             saveButton.setText("Enregistrer");
-
-            coursCombo.getItems().stream()
-                    .filter(c -> c.getId() == creneau.getCoursId())
-                    .findFirst()
-                    .ifPresent(coursCombo.getSelectionModel()::select);
-
-            salleCombo.getItems().stream()
-                    .filter(s -> s.getId() == creneau.getSalleId())
-                    .findFirst()
-                    .ifPresent(salleCombo.getSelectionModel()::select);
 
             jourCombo.getSelectionModel().select(Integer.valueOf(creneau.getJourSemaine()));
             heureDebutField.setText(creneau.getHeureDebut().format(HEURE_FORMAT));
@@ -147,22 +137,27 @@ public class CreneauFormController {
     }
 
     private void chargerDonnees() {
-        try {
-            List<Cours> cours = coursService.findAll();
-            coursCombo.setItems(FXCollections.observableArrayList(cours));
+        record Choices(List<Cours> courses, List<Salle> rooms) {}
+        new UiJob().read(coursCombo, () -> new Choices(coursService.findAll(), salleService.listerSalles()), rows -> {
+            coursCombo.getItems().setAll(rows.courses());
+            salleCombo.getItems().setAll(rows.rooms());
+            if (creneau == null) return;
+            coursCombo.getItems().stream()
+                    .filter(c -> c.getId() == creneau.getCoursId())
+                    .findFirst()
+                    .ifPresent(coursCombo.getSelectionModel()::select);
 
-            List<Salle> salles = salleService.listerSalles();
-            salleCombo.setItems(FXCollections.observableArrayList(salles));
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Impossible de charger les cours ou les salles.");
-        }
+            salleCombo.getItems().stream()
+                    .filter(s -> s.getId() == creneau.getSalleId())
+                    .findFirst()
+                    .ifPresent(salleCombo.getSelectionModel()::select);
+        }, error -> messageLabel.setText("Impossible de charger les options."));
     }
 
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
@@ -198,7 +193,8 @@ public class CreneauFormController {
             return;
         }
 
-        try {
+        ma.ensam.gestioncentre.ui.UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
+
             if (creneau == null) {
                 creneauService.ajouterCreneau(
                         currentUser,
@@ -219,15 +215,6 @@ public class CreneauFormController {
                 );
                 creneauService.modifierCreneau(currentUser, modifie);
             }
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            messageLabel.setText(e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Une erreur est survenue lors de l'enregistrement.");
-        }
+        }, this::handleCancel);
     }
 }

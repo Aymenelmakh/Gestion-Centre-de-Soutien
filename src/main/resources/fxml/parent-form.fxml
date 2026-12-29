@@ -11,7 +11,7 @@
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.ParentFormController"
-      spacing="18"
+      spacing="12"
       prefWidth="480"
       stylesheets="@../css/eleves.css"
       styleClass="add-user-dialog, eleve-dialog">
@@ -27,17 +27,17 @@
 
         <Label fx:id="descriptionLabel"
                text="Renseignez les coordonnées du parent."
-               styleClass="dialog-description"/>
+               wrapText="true" styleClass="dialog-description"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Nom complet"/>
+        <Label text="Nom complet" labelFor="${nomField}"/>
         <TextField fx:id="nomField"
                    promptText="Ex. Karim Benali"/>
     </VBox>
 
     <VBox spacing="6">
-        <Label text="Téléphone"/>
+        <Label text="Téléphone" labelFor="${telephoneField}"/>
         <TextField fx:id="telephoneField"
                    promptText="Ex. 0612345678 ou +212612345678"/>
     </VBox>
@@ -49,7 +49,7 @@
     <HBox alignment="CENTER_RIGHT" spacing="10">
         <Region HBox.hgrow="ALWAYS"/>
 
-        <Button text="Annuler"
+        <Button cancelButton="true" text="Annuler"
                 fx:id="cancelButton"
                 onAction="#handleCancel"
                 styleClass="secondary-button"/>

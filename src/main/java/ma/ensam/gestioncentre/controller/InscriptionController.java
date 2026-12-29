@@ -1,5 +1,7 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -24,7 +26,6 @@ import ma.ensam.gestioncentre.service.EleveService;
 import ma.ensam.gestioncentre.service.InscriptionService;
 import ma.ensam.gestioncentre.util.CustomDialog;
 
-import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -59,7 +60,8 @@ public class InscriptionController {
         prenomColumn.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().eleve().getPrenom()));
         niveauColumn.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().eleve().getNiveau()));
         dateColumn.setCellValueFactory(cd -> new SimpleStringProperty(
-                cd.getValue().inscription().getDateInscription().format(DATE_FORMAT)));
+                cd.getValue().inscription().getDateInscription() == null ? "Non renseignée"
+                        : cd.getValue().inscription().getDateInscription().format(DATE_FORMAT)));
 
         configureActionsColumn();
 
@@ -129,8 +131,7 @@ public class InscriptionController {
     }
 
     private void loadCours() {
-        try {
-            List<CoursOption> cours = inscriptionService.listerCoursAccessibles(currentUser);
+        new UiJob().read(coursFilter, () -> inscriptionService.listerCoursAccessibles(currentUser), cours -> {
             coursFilter.setItems(FXCollections.observableArrayList(cours));
 
             if (cours.isEmpty()) {
@@ -138,20 +139,16 @@ public class InscriptionController {
             } else {
                 coursFilter.setValue(cours.get(0));
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de charger les cours.");
-        }
+        }, error -> showError("Impossible de charger les cours."));
     }
 
     private void loadEleves() {
-        try {
-            eleveCombo.setItems(FXCollections.observableArrayList(eleveService.search("", "")));
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de charger les élèves.");
-        }
+        new UiJob().read(eleveCombo, () -> eleveService.search("", ""),
+                rows -> eleveCombo.getItems().setAll(rows), error -> showError("Impossible de charger les élèves."));
     }
+
+    private final UiJob roster = new UiJob();
+    private record Roster(List<LigneInscription> rows, int capacity) {}
 
     private void loadInscriptions() {
 
@@ -164,14 +161,19 @@ public class InscriptionController {
             return;
         }
 
-        try {
-            List<LigneInscription> lignes = inscriptionService.listerLignesParCours(cours.id());
+        countLabel.setText("Chargement…");
+        placesLabel.setText("");
+        inscriptionsTable.getItems().clear();
+        roster.read(inscriptionsTable, () -> new Roster(inscriptionService.listerLignesParCours(cours.id()),
+                inscriptionService.capaciteMax(cours.id())), result -> {
+            if (cours != coursFilter.getValue()) return;
+            var lignes = result.rows();
             inscriptionsTable.setItems(FXCollections.observableArrayList(lignes));
 
             int count = lignes.size();
             countLabel.setText(count + (count <= 1 ? " inscrit" : " inscrits"));
 
-            int capacite = inscriptionService.capaciteMax(cours.id());
+            int capacite = result.capacity();
             boolean complet = count >= capacite;
 
             placesLabel.setText(count + " / " + capacite + " places occupées"
@@ -181,10 +183,7 @@ public class InscriptionController {
                 placesLabel.getStyleClass().add("complet");
             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            countLabel.setText("Erreur lors du chargement des inscriptions");
-        }
+        }, error -> countLabel.setText("Erreur lors du chargement des inscriptions"));
     }
 
     @FXML
@@ -200,27 +199,17 @@ public class InscriptionController {
             return;
         }
 
-        try {
-            inscriptionService.inscrire(currentUser, eleve.getId(), cours.id());
-
+        UiJob.change(inscriptionsTable.getParent(), () -> inscriptionService.inscrire(currentUser, eleve.getId(), cours.id()), () -> {
             eleveCombo.setValue(null);
             loadInscriptions();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible d'enregistrer l'inscription.");
-        }
+        });
     }
 
     private void handleCancel(LigneInscription ligne) {
 
         Window owner = inscriptionsTable.getScene().getWindow();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle("Annuler une inscription");
         confirm.setHeaderText(null);
@@ -234,22 +223,13 @@ public class InscriptionController {
             return;
         }
 
-        try {
-            inscriptionService.annuler(currentUser, ligne.inscription().getId());
+        UiJob.change(inscriptionsTable.getParent(), () -> inscriptionService.annuler(currentUser, ligne.inscription().getId()), () -> {
             loadInscriptions();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible d'annuler l'inscription.");
-        }
+        });
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Inscriptions");
         alert.setHeaderText(null);
         alert.setContentText(message);

@@ -10,7 +10,6 @@ import ma.ensam.gestioncentre.model.Enseignant;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EnseignantService;
 
-import java.sql.SQLException;
 
 public class EnseignantFormController {
 
@@ -52,42 +51,28 @@ public class EnseignantFormController {
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
     private void handleSave() {
-
-        try {
+        String nomFieldValue = nomField.getText();
+        String emailFieldValue = emailField.getText();
+        ma.ensam.gestioncentre.ui.UiJob.save(saveButton.getScene().getRoot(), messageLabel, () -> {
             if (enseignant == null) {
                 enseignantService.createEnseignant(
                         currentUser,
-                        nomField.getText(),
-                        emailField.getText()
+                        nomFieldValue,
+                        emailFieldValue
                 );
             } else {
                 enseignantService.updateEnseignant(
                         currentUser,
                         enseignant.getId(),
-                        nomField.getText(),
-                        emailField.getText()
+                        nomFieldValue,
+                        emailFieldValue
                 );
             }
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de l'enregistrement."
-            );
-        }
+        }, this::handleCancel);
     }
 }

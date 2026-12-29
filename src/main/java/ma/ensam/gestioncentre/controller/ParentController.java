@@ -1,5 +1,9 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,13 +19,11 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import ma.ensam.gestioncentre.model.Eleve;
 import ma.ensam.gestioncentre.model.Parent;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EleveService;
@@ -29,8 +31,6 @@ import ma.ensam.gestioncentre.service.ParentService;
 import ma.ensam.gestioncentre.util.CustomDialog;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -83,7 +83,10 @@ public class ParentController {
                 || "SECRETAIRE".equals(currentUser.getRole()));
     }
 
+    @FXML private ma.ensam.gestioncentre.ui.PersonPanel profile;
+
     private void configureTable() {
+        profile.connect(parentsTable, Parent::getNom, Parent::getTelephone, "Élèves liés", this::handleShowEleves);
 
         nomColumn.setCellValueFactory(
                 new PropertyValueFactory<>("nom")
@@ -93,14 +96,14 @@ public class ParentController {
                 new PropertyValueFactory<>("telephone")
         );
 
-        actionsColumn.setMinWidth(330);
-        actionsColumn.setPrefWidth(330);
+        actionsColumn.setMinWidth(186);
+        actionsColumn.setPrefWidth(186);
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
 
             private final Button elevesButton = new Button("Élèves");
-            private final Button editButton = new Button("Modifier");
-            private final Button deleteButton = new Button("Supprimer");
+            private final Button editButton = AtelierIcon.action("edit", "Modifier");
+            private final Button deleteButton = AtelierIcon.action("trash", "Supprimer");
 
             {
                 elevesButton.getStyleClass().add("reset-button");
@@ -141,47 +144,23 @@ public class ParentController {
         });
     }
 
+    private final UiJob results = new UiJob();
+
     private void loadParents() {
-
-        try {
-            List<Parent> parents = parentService.search(searchField.getText());
-
-            parentsTable.setItems(
-                    FXCollections.observableArrayList(parents)
-            );
-
-            int count = parents.size();
-
-            parentCountLabel.setText(
-                    count + (count <= 1 ? " parent" : " parents")
-            );
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            parentCountLabel.setText("Erreur lors du chargement des parents");
-        }
+        String term = searchField.getText();
+        parentCountLabel.setText("Chargement…");
+        results.submit(parentsTable, !term.isEmpty(), () -> parentService.search(term), rows -> {
+            parentsTable.setItems(FXCollections.observableArrayList(rows));
+            parentsTable.sort();
+            if (!rows.isEmpty()) parentsTable.getSelectionModel().selectFirst();
+            parentCountLabel.setText(rows.size() + " parent" + (rows.size() > 1 ? "s" : ""));
+        }, error -> parentCountLabel.setText("Chargement impossible"));
     }
 
     // Retour à la page des élèves dans la zone de contenu principale
     @FXML
     private void handleBack() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/eleves-view.fxml")
-            );
-
-            javafx.scene.Parent page = loader.load();
-
-            EleveController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible de revenir à la page des élèves.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("eleves-view");
     }
 
     @FXML
@@ -216,7 +195,7 @@ public class ParentController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             loadParents();
 
@@ -230,8 +209,7 @@ public class ParentController {
 
         Window owner = parentsTable.getScene().getWindow();
 
-        try {
-            List<Eleve> eleves = eleveService.findByParent(parent.getId());
+        new UiJob().read(parentsTable, () -> eleveService.findByParent(parent.getId()), eleves -> {
 
             String message = eleves.isEmpty()
                     ? "Aucun élève n'est lié à ce parent."
@@ -242,17 +220,14 @@ public class ParentController {
 
             CustomDialog.showInfo(owner, "Élèves de " + parent.getNom(), message);
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de charger les élèves de ce parent.");
-        }
+        }, error -> showError("Impossible de charger les élèves de ce parent."));
     }
 
     private void handleDelete(Parent parent) {
 
         Window owner = parentsTable.getScene().getWindow();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle("Supprimer un parent");
         confirm.setHeaderText(null);
@@ -267,23 +242,13 @@ public class ParentController {
             return;
         }
 
-        try {
-            parentService.deleteParent(currentUser, parent.getId());
-
+        UiJob.change(pageRoot, () -> parentService.deleteParent(currentUser, parent.getId()), () -> {
             loadParents();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de supprimer le parent.");
-        }
+        });
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des parents");
         alert.setHeaderText(null);
         alert.setContentText(message);

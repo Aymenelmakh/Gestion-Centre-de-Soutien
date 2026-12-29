@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import ma.ensam.gestioncentre.ui.PersonPanel?>
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -15,38 +17,38 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.ParentController"
       stylesheets="@../css/eleves.css"
-      spacing="25"
+      spacing="20"
       styleClass="admin-page, eleve-page">
 
     <!-- Page header -->
     <VBox spacing="8">
-        <Label text="PÉDAGOGIE"
-               styleClass="eyebrow"/>
+        <VBox spacing="5">
+            <Label text="Parents"
+                   styleClass="welcome-title"/>
+
+            <Label text="Consultez et gérez les parents et responsables des élèves."
+                   wrapText="true" styleClass="welcome-description"/>
+        </VBox>
 
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <VBox spacing="5">
-                <Label text="Gestion des parents"
-                       styleClass="welcome-title"/>
 
-                <Label text="Consultez et gérez les parents et responsables des élèves."
-                       styleClass="welcome-description"/>
-            </VBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <Button text="← Retour aux élèves"
+            <Button text="Retour aux élèves"
                     onAction="#handleBack"
-                    styleClass="primary-button"/>
+                    styleClass="outline-button"/>
 
-            <Button text="+ Ajouter un parent"
+            <Button text="Ajouter un parent"
                     fx:id="addParentButton"
                     onAction="#handleAddParent"
-                    styleClass="primary-button"/>
+                    styleClass="primary-button">
+                <graphic><AtelierIcon name="plus"/></graphic>
+            </Button>
         </HBox>
     </VBox>
 
     <!-- Parents table -->
-    <VBox spacing="15" styleClass="users-card">
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <PersonPanel fx:id="profile"/>
+        <VBox spacing="15" styleClass="users-card" HBox.hgrow="ALWAYS" minWidth="480">
 
         <HBox alignment="CENTER_LEFT">
             <Label text="Parents"
@@ -63,7 +65,7 @@
         <HBox spacing="15" alignment="BOTTOM_LEFT" styleClass="filter-bar">
 
             <VBox spacing="5">
-                <Label text="Rechercher" styleClass="filter-label"/>
+                <Label text="Rechercher" labelFor="${searchField}" styleClass="filter-label"/>
                 <TextField fx:id="searchField"
                            promptText="Nom ou téléphone"
                            styleClass="search-field"/>
@@ -98,6 +100,6 @@
             </placeholder>
 
         </TableView>
-    </VBox>
-
+        </VBox>
+    </HBox>
 </VBox>

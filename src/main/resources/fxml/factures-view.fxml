@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -16,18 +17,19 @@
     </stylesheets>
 
     <padding>
-        <Insets top="30" right="36" bottom="30" left="36"/>
+        <Insets top="0" right="0" bottom="0" left="0"/>
     </padding>
 
     <HBox alignment="BOTTOM_LEFT" spacing="20">
         <VBox spacing="4" HBox.hgrow="ALWAYS">
-            <Label text="FINANCE" styleClass="facture-eyebrow"/>
-            <Label text="Facturation" styleClass="facture-title"/>
+                <Label text="Facturation" styleClass="facture-title"/>
             <Label text="Créez les factures, encaissez les paiements et éditez les reçus."
                    styleClass="facture-subtitle"/>
         </VBox>
-        <Button text="+ Nouvelle facture" styleClass="facture-primary-button"
-                onAction="#handleNouvelleFacture"/>
+        <Button text="Nouvelle facture" styleClass="facture-primary-button"
+                onAction="#handleNouvelleFacture">
+                <graphic><AtelierIcon name="plus"/></graphic>
+            </Button>
     </HBox>
 
     <VBox spacing="14" styleClass="facture-card" VBox.vgrow="ALWAYS">
@@ -40,12 +42,12 @@
 
         <HBox spacing="16">
             <VBox spacing="4">
-                <Label text="Rechercher" styleClass="facture-field-label"/>
+                <Label text="Rechercher" labelFor="${searchField}" styleClass="facture-field-label"/>
                 <TextField fx:id="searchField" promptText="N° de facture, nom ou prénom"
                            prefWidth="300" styleClass="facture-input"/>
             </VBox>
             <VBox spacing="4">
-                <Label text="Statut" styleClass="facture-field-label"/>
+                <Label text="Statut" labelFor="${statutFilter}" styleClass="facture-field-label"/>
                 <ComboBox fx:id="statutFilter" prefWidth="200" styleClass="facture-input"/>
             </VBox>
         </HBox>
@@ -55,14 +57,14 @@
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
             </columnResizePolicy>
             <columns>
-                <TableColumn fx:id="numeroColumn" text="N° facture"/>
-                <TableColumn fx:id="eleveColumn" text="Élève"/>
-                <TableColumn fx:id="dateColumn" text="Date"/>
-                <TableColumn fx:id="totalColumn" text="Total"/>
-                <TableColumn fx:id="payeColumn" text="Payé"/>
-                <TableColumn fx:id="soldeColumn" text="Solde"/>
-                <TableColumn fx:id="statutColumn" text="Statut"/>
-                <TableColumn fx:id="actionsColumn" text="Actions" minWidth="340"/>
+                <TableColumn fx:id="numeroColumn" text="Facture" minWidth="83"/>
+                <TableColumn fx:id="eleveColumn" text="Élève" minWidth="103"/>
+                <TableColumn fx:id="dateColumn" text="Date" minWidth="94"/>
+                <TableColumn fx:id="totalColumn" text="Total" minWidth="99"/>
+                <TableColumn fx:id="payeColumn" text="Payé" minWidth="99"/>
+                <TableColumn fx:id="soldeColumn" text="Solde" minWidth="99"/>
+                <TableColumn fx:id="statutColumn" text="Statut" minWidth="96"/>
+                <TableColumn fx:id="actionsColumn" text="Actions" minWidth="152" maxWidth="176"/>
             </columns>
             <placeholder>
                 <Label text="Aucune facture"/>

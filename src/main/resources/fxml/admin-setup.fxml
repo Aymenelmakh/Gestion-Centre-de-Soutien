@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -18,52 +18,52 @@
       styleClass="main-root">
 
     <VBox alignment="CENTER" spacing="8">
-        <Label text="✳" styleClass="brand-icon"/>
+        <AtelierIcon name="book"/>
         <Label text="Centre de Soutien" styleClass="app-title"/>
-        <Label text="INITIAL CONFIGURATION" styleClass="app-subtitle"/>
+        <Label text="Première ouverture" styleClass="app-subtitle"/>
     </VBox>
 
-    <VBox spacing="18"
+    <VBox spacing="12"
           maxWidth="460"
           styleClass="setup-card">
 
         <VBox spacing="6">
-            <Label text="Bienvenue !" styleClass="welcome-title"/>
+            <Label text="Créer l’espace du centre" styleClass="welcome-title"/>
             <Label text="Configurez le compte administrateur de votre centre."
                    styleClass="welcome-description"
                    wrapText="true"/>
         </VBox>
 
         <VBox spacing="5">
-            <Label text="Nom complet" styleClass="field-label"/>
+            <Label text="Nom complet" labelFor="${nameField}" styleClass="field-label"/>
             <TextField fx:id="nameField"
                        promptText="Votre nom complet"
                        styleClass="form-field"/>
         </VBox>
 
         <VBox spacing="5">
-            <Label text="Adresse email" styleClass="field-label"/>
+            <Label text="Adresse email" labelFor="${emailField}" styleClass="field-label"/>
             <TextField fx:id="emailField"
                        promptText="exemple@email.com"
                        styleClass="form-field"/>
         </VBox>
 
         <VBox spacing="5">
-            <Label text="Nom d'utilisateur" styleClass="field-label"/>
+            <Label text="Nom d'utilisateur" labelFor="${loginField}" styleClass="field-label"/>
             <TextField fx:id="loginField"
                        promptText="Choisissez un identifiant"
                        styleClass="form-field"/>
         </VBox>
 
         <VBox spacing="5">
-            <Label text="Mot de passe" styleClass="field-label"/>
+            <Label text="Mot de passe" labelFor="${passwordField}" styleClass="field-label"/>
             <PasswordField fx:id="passwordField"
                            promptText="Minimum 8 caractères"
                            styleClass="form-field"/>
         </VBox>
 
         <VBox spacing="5">
-            <Label text="Confirmer le mot de passe" styleClass="field-label"/>
+            <Label text="Confirmer le mot de passe" labelFor="${confirmPasswordField}" styleClass="field-label"/>
             <PasswordField fx:id="confirmPasswordField"
                            promptText="Confirmez votre mot de passe"
                            styleClass="form-field"/>
@@ -85,7 +85,6 @@
                styleClass="setup-note"/>
     </VBox>
 
-    <Label text="Centre de Soutien · Un espace pour apprendre et grandir."
-           styleClass="footer-text"/>
+
 
 </VBox>

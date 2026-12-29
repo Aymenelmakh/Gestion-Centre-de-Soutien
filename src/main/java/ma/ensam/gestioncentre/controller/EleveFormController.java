@@ -10,7 +10,6 @@ import ma.ensam.gestioncentre.model.Eleve;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.EleveService;
 
-import java.sql.SQLException;
 
 public class EleveFormController {
 
@@ -54,44 +53,31 @@ public class EleveFormController {
     @FXML
     private void handleCancel() {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 
     @FXML
     private void handleSave() {
-
-        try {
+        String nomFieldValue = nomField.getText();
+        String prenomFieldValue = prenomField.getText();
+        String niveauFieldValue = niveauField.getText();
+        ma.ensam.gestioncentre.ui.UiJob.save(saveButton.getScene().getRoot(), messageLabel, () -> {
             if (eleve == null) {
                 eleveService.createEleve(
                         currentUser,
-                        nomField.getText(),
-                        prenomField.getText(),
-                        niveauField.getText()
+                        nomFieldValue,
+                        prenomFieldValue,
+                        niveauFieldValue
                 );
             } else {
                 eleveService.updateEleve(
                         currentUser,
                         eleve.getId(),
-                        nomField.getText(),
-                        prenomField.getText(),
-                        niveauField.getText()
+                        nomFieldValue,
+                        prenomFieldValue,
+                        niveauFieldValue
                 );
             }
-
-            Stage stage = (Stage) saveButton.getScene().getWindow();
-            stage.close();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            messageLabel.setText(
-                    "Une erreur est survenue lors de l'enregistrement."
-            );
-        }
+        }, this::handleCancel);
     }
 }

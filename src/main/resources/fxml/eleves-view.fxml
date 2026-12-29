@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import ma.ensam.gestioncentre.ui.PersonPanel?>
+<?import ma.ensam.gestioncentre.ui.AtelierIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -16,38 +18,38 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.ensam.gestioncentre.controller.EleveController"
       stylesheets="@../css/eleves.css"
-      spacing="25"
+      spacing="20"
       styleClass="admin-page, eleve-page">
 
     <!-- Page header -->
     <VBox spacing="8">
-        <Label text="PÉDAGOGIE"
-               styleClass="eyebrow"/>
+        <VBox spacing="5">
+            <Label text="Élèves"
+                   styleClass="welcome-title"/>
+
+            <Label text="Consultez et gérez les fiches des élèves du centre."
+                   wrapText="true" styleClass="welcome-description"/>
+        </VBox>
 
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <VBox spacing="5">
-                <Label text="Gestion des élèves"
-                       styleClass="welcome-title"/>
-
-                <Label text="Consultez et gérez les fiches des élèves du centre."
-                       styleClass="welcome-description"/>
-            </VBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
 
             <Button text="Gérer les parents"
                     onAction="#handleOpenParents"
-                    styleClass="primary-button"/>
+                    styleClass="outline-button"/>
 
-            <Button text="+ Ajouter un élève"
+            <Button text="Ajouter un élève"
                     fx:id="addEleveButton"
                     onAction="#handleAddEleve"
-                    styleClass="primary-button"/>
+                    styleClass="primary-button">
+                <graphic><AtelierIcon name="plus"/></graphic>
+            </Button>
         </HBox>
     </VBox>
 
     <!-- Students table -->
-    <VBox spacing="15" styleClass="users-card">
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <PersonPanel fx:id="profile"/>
+        <VBox spacing="15" styleClass="users-card" HBox.hgrow="ALWAYS" minWidth="480">
 
         <HBox alignment="CENTER_LEFT">
             <Label text="Élèves"
@@ -64,14 +66,14 @@
         <HBox spacing="15" alignment="BOTTOM_LEFT" styleClass="filter-bar">
 
             <VBox spacing="5">
-                <Label text="Rechercher" styleClass="filter-label"/>
+                <Label text="Rechercher" labelFor="${searchField}" styleClass="filter-label"/>
                 <TextField fx:id="searchField"
                            promptText="Nom ou prénom"
                            styleClass="search-field"/>
             </VBox>
 
             <VBox spacing="5">
-                <Label text="Niveau" styleClass="filter-label"/>
+                <Label text="Niveau" labelFor="${niveauFilter}" styleClass="filter-label"/>
                 <ComboBox fx:id="niveauFilter"
                           prefWidth="220"
                           styleClass="filter-combo"/>
@@ -110,6 +112,6 @@
             </placeholder>
 
         </TableView>
-    </VBox>
-
+        </VBox>
+    </HBox>
 </VBox>

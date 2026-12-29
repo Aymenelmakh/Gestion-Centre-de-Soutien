@@ -1,6 +1,7 @@
 package ma.ensam.gestioncentre;
 
 import javafx.application.Application;
+import ma.ensam.gestioncentre.ui.AtelierFonts;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -12,38 +13,21 @@ import java.sql.SQLException;
 
 public class Main extends Application {
 
-    @Override
-    public void start(Stage stage) throws IOException {
+    private String initialScreen;
 
-        try {
-            UserDAO userDAO = new UserDAO();
+    // Application.init runs on the launcher thread, before FX scene construction.
+    @Override public void init() throws SQLException {
+        initialScreen = new UserDAO().adminExists() ? "/fxml/login.fxml" : "/fxml/admin-setup.fxml";
+    }
 
-            String initialScreen;
-
-            if (userDAO.adminExists()) {
-                initialScreen = "/fxml/login.fxml";
-            } else {
-                initialScreen = "/fxml/admin-setup.fxml";
-            }
-
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(initialScreen)
-            );
-
-            Scene scene = new Scene(loader.load());
-
-            stage.setTitle("Gestion Centre de Soutien");
-            stage.setScene(scene);
-            stage.setMinWidth(1000);
-            stage.setMinHeight(650);
-            stage.show();
-
-        } catch (SQLException e) {
-            throw new IOException(
-                    "Unable to check administrator configuration.",
-                    e
-            );
-        }
+    @Override public void start(Stage stage) throws IOException {
+        AtelierFonts.load();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(initialScreen));
+        stage.setTitle("Gestion Centre de Soutien");
+        stage.setScene(new Scene(loader.load()));
+        stage.setMinWidth(1000);
+        stage.setMinHeight(650);
+        stage.show();
     }
 
     public static void main(String[] args) {

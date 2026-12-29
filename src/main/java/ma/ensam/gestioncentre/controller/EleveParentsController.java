@@ -1,7 +1,7 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -23,7 +23,6 @@ import ma.ensam.gestioncentre.model.ParentLien;
 import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.ParentService;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -156,12 +155,11 @@ public class EleveParentsController {
     }
 
     // Recharge les parents liés et la liste des parents encore disponibles
+    private record Links(List<ParentLien> linked, List<Parent> available) {}
+    private final UiJob links = new UiJob();
     private void reload() {
-
-        try {
+        links.read(linkedTable, () -> {
             List<ParentLien> liens = parentService.findByEleve(eleve.getId());
-
-            linkedTable.setItems(FXCollections.observableArrayList(liens));
 
             Set<Integer> linkedIds = liens.stream()
                     .map(lien -> lien.getParent().getId())
@@ -171,13 +169,12 @@ public class EleveParentsController {
                     .filter(parent -> !linkedIds.contains(parent.getId()))
                     .collect(Collectors.toList());
 
-            parentCombo.setItems(FXCollections.observableArrayList(available));
+            return new Links(liens, available);
+        }, result -> {
+            linkedTable.getItems().setAll(result.linked());
+            parentCombo.getItems().setAll(result.available());
             parentCombo.setValue(null);
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            messageLabel.setText("Erreur lors du chargement des parents.");
-        }
+        }, error -> messageLabel.setText("Erreur lors du chargement des parents."));
     }
 
     @FXML
@@ -190,112 +187,80 @@ public class EleveParentsController {
             return;
         }
 
-        try {
+        var payeurCheckValue = payeurCheck.isSelected();
+        UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
             parentService.linkParent(
                     currentUser,
                     eleve.getId(),
                     selected.getId(),
-                    payeurCheck.isSelected()
+                    payeurCheckValue
             );
-
+        }, () -> {
             payeurCheck.setSelected(false);
             messageLabel.setText("");
             reload();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-            messageLabel.setText("Une erreur est survenue lors de la liaison.");
-        }
+        });
     }
 
     @FXML
     private void handleCreateAndLink() {
 
-        try {
+        var newNomFieldValue = newNomField.getText();
+        var newTelephoneFieldValue = newTelephoneField.getText();
+        var payeurCheckValue = payeurCheck.isSelected();
+        UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
             int parentId = parentService.createParent(
                     currentUser,
-                    newNomField.getText(),
-                    newTelephoneField.getText()
+                    newNomFieldValue,
+                    newTelephoneFieldValue
             );
 
             parentService.linkParent(
                     currentUser,
                     eleve.getId(),
                     parentId,
-                    payeurCheck.isSelected()
+                    payeurCheckValue
             );
-
+        }, () -> {
             newNomField.clear();
             newTelephoneField.clear();
             payeurCheck.setSelected(false);
             messageLabel.setText("");
             reload();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-            messageLabel.setText("Une erreur est survenue lors de la création.");
-        }
+        });
     }
 
     private void handleDefinePayeur(ParentLien lien) {
 
-        try {
+        UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
             parentService.definePayeur(
                     currentUser,
                     eleve.getId(),
                     lien.getParent().getId()
             );
-
+        }, () -> {
             messageLabel.setText("");
             reload();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-            messageLabel.setText("Impossible de définir le payeur.");
-        }
+        });
     }
 
     private void handleUnlink(ParentLien lien) {
 
-        try {
+        UiJob.save(messageLabel.getScene().getRoot(), messageLabel, () -> {
             parentService.unlinkParent(
                     currentUser,
                     eleve.getId(),
                     lien.getParent().getId()
             );
-
+        }, () -> {
             messageLabel.setText("");
             reload();
-
-        } catch (IllegalArgumentException e) {
-
-            messageLabel.setText(e.getMessage());
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-            messageLabel.setText("Impossible de délier ce parent.");
-        }
+        });
     }
 
     @FXML
     private void handleClose() {
         Stage stage = (Stage) closeButton.getScene().getWindow();
-        stage.close();
+        ma.ensam.gestioncentre.ui.AtelierMotion.closeForm(stage);
     }
 }

@@ -1,216 +1,39 @@
-/* =========================================
-   MAIN VIEW
-   Fonts (loaded by the controllers, files in /fonts):
-     "Work Sans" Regular/Bold  -> interface text
-     "Fraunces"  Regular       -> brand name, titles
-   Palette:
-     page background  #F6F3EC      lines      #E4E0D4
-     dark green       #183D35      accent     #D9954A
-     text muted       #6F746D
-   ========================================= */
+@import "atelier.css";
 
-.main-root {
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 16px;
-    -fx-background-color: #F6F3EC;
+.main-root { -fx-background-color: -atelier-paper; -fx-font-size: 14px; }
+.rail {
+    -fx-pref-width: 198; -fx-min-width: 198; -fx-max-width: 198;
+    -fx-background-color: -atelier-forest; -fx-padding: 12 10;
 }
-
-
-/* =========================================
-   1. TOP BAR
-   ========================================= */
-
-.topbar {
-    -fx-background-color: #F6F3EC;
-    -fx-border-color: transparent transparent #E4E0D4 transparent;
-    -fx-border-width: 0 0 1px 0;
-    -fx-padding: 0 40px;
-    -fx-pref-height: 85px;
-    -fx-min-height: 85px;
-    -fx-max-height: 85px;
+.rail:compact { -fx-pref-width: 68; -fx-min-width: 68; -fx-max-width: 68; }
+.rail .scroll-pane, .rail .viewport { -fx-background: transparent; -fx-background-color: transparent; -fx-padding: 0; }
+.rail .separator { -fx-padding: 5 12; }
+.rail .separator .line { -fx-border-color: #3A584F transparent transparent transparent; }
+.masthead { -fx-padding: 12 0 10; }
+.masthead .atelier-glyph, #logout .atelier-glyph { -fx-stroke: -atelier-amber; }
+.brand-name { -fx-font-family: "Fraunces"; -fx-font-size: 20px; -fx-text-fill: -atelier-sheet; }
+.nav-button {
+    -fx-background-color: transparent; -fx-background-radius: 6;
+    -fx-text-fill: -atelier-sheet; -fx-padding: 10 12; -fx-graphic-text-gap: 12;
+    -fx-alignment: center-left; -fx-max-width: infinity; -fx-cursor: hand;
 }
-
-/* Brand */
-
-.brand-logo {
-    -fx-min-width: 40px;
-    -fx-pref-width: 40px;
-    -fx-max-width: 40px;
-    -fx-min-height: 40px;
-    -fx-pref-height: 40px;
-    -fx-max-height: 40px;
-    -fx-alignment: center;
-    -fx-border-color: #183D35;
-    -fx-border-width: 1px;
-    -fx-border-radius: 20px;
-    -fx-background-radius: 20px;
-    -fx-text-fill: #183D35;
-    -fx-font-size: 18px;
-}
-
-.brand-name {
-    -fx-font-family: "Fraunces";
-    -fx-font-size: 16.5px;
-    -fx-text-fill: #1F4239;
-}
-
-.brand-tagline {
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-text-fill: #6F7B75;
-}
-
-
-/* Navigation */
-
-.nav-button,
-.nav-button:focused,
-.nav-button:pressed {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-background-radius: 0;
-    -fx-padding: 0 1px;
-    -fx-pref-height: 70px;
-    -fx-min-height: 70px;
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 16px;
-    -fx-text-fill: #3A4741;
-    -fx-border-color: transparent;
-    -fx-border-width: 0 0 2px 0;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-    -fx-cursor: hand;
-}
-
-.nav-button:hover {
-    -fx-text-fill: #183D35;
-}
-
-.nav-button.active,
-.nav-button.active:focused,
-.nav-button.active:hover {
-    -fx-text-fill: #183D35;
-    -fx-border-color: transparent transparent #D9954A transparent;
-}
-
-
-/* User block */
-
-.user-name {
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #1F2B27;
-}
-
-.user-role {
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-text-fill: #6F746D;
-}
-
-.logout-link,
-.logout-link:visited,
-.logout-link:focused {
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-text-fill: #6F746D;
-    -fx-underline: false;
-    -fx-border-color: transparent;
-    -fx-padding: 0;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-}
-
-.logout-link:hover {
-    -fx-text-fill: #183D35;
-}
-
-.user-avatar {
-    -fx-min-width: 36px;
-    -fx-pref-width: 36px;
-    -fx-max-width: 36px;
-    -fx-min-height: 36px;
-    -fx-pref-height: 36px;
-    -fx-max-height: 36px;
-    -fx-alignment: center;
-    -fx-background-color: #DCE6DF;
-    -fx-background-radius: 18px;
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #1F4239;
-}
-
-
-/* =========================================
-   2. PAGE AREA + SCROLLING
-   ========================================= */
-
-.main-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-padding: 0;
-}
-
-.main-scroll > .viewport {
-    -fx-background-color: transparent;
-}
-
-.main-scroll .scroll-bar:vertical {
-    -fx-background-color: transparent;
-    -fx-pref-width: 10px;
-}
-
-.main-scroll .scroll-bar .track,
-.main-scroll .scroll-bar .increment-button,
-.main-scroll .scroll-bar .decrement-button {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-}
-
-.main-scroll .scroll-bar .increment-arrow,
-.main-scroll .scroll-bar .decrement-arrow {
-    -fx-padding: 0;
-    -fx-shape: " ";
-}
-
-.main-scroll .scroll-bar .thumb {
-    -fx-background-color: #D6D2C5;
-    -fx-background-radius: 5px;
-}
-
-.content-holder {
-    -fx-padding: 40px 40px 60px 40px;
-}
-
-.content-area {
-    -fx-background-color: transparent;
-}
-
-
-/* =========================================
-   3. FOOTER
-   ========================================= */
-
-.app-footer {
-    -fx-border-color: #E4E0D4 transparent transparent transparent;
-    -fx-border-width: 1px 0 0 0;
-    -fx-padding: 0 40px;
-    -fx-pref-height: 58px;
-    -fx-min-height: 58px;
-}
-
-.footer-text {
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 16px;
-    -fx-text-fill: #7C867F;
-}
-
-
-/* =========================================
-   ADMINISTRATION PAGE
-   ========================================= */
+.nav-button .atelier-glyph { -fx-stroke: -atelier-sage; }
+.rail:compact .nav-button { -fx-alignment: center; }
+.nav-button:hover { -fx-background-color: #264D43; }
+.nav-button.active { -fx-background-color: #306451; -fx-font-weight: bold; }
+.nav-button.active .atelier-glyph { -fx-stroke: white; }
+.toolbar { -fx-padding: 14 26; -fx-border-width: 0 0 1 0; -fx-border-color: -atelier-rule; -fx-background-color: -atelier-sheet; }
+.tool { -fx-background-color: transparent; -fx-cursor: hand; }
+.tool:hover { -fx-background-color: -atelier-sage; }
+.finder { -fx-background-color: -atelier-paper; -fx-background-radius: 6; -fx-padding: 3 9; }
+.finder:focus-within { -fx-background-color: -atelier-sage; }
+.finder .text-field { -fx-background-color: transparent; -fx-pref-width: 210; }
+.finder .text-field:empty-result { -fx-text-fill: #9D382F; }
+.user-name { -fx-font-weight: bold; }
+.user-role, #reduce { -fx-font-size: 12px; -fx-text-fill: -atelier-muted; }
+.user-avatar { -fx-background-color: -atelier-sage; -fx-text-fill: -atelier-forest; -fx-background-radius: 24; -fx-min-width: 38; -fx-min-height: 38; -fx-alignment: center; -fx-font-weight: bold; }
+.main-scroll, .main-scroll > .viewport { -fx-background-color: -atelier-paper; -fx-padding: 0; }
+.content-holder { -fx-padding: 20 26 28; }
 
 .admin-page {
     -fx-background-color: transparent;
@@ -225,35 +48,29 @@
 .admin-page .welcome-title {
     -fx-font-family: "Fraunces";
     -fx-font-size: 32px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 .admin-page .welcome-description {
     -fx-font-size: 14px;
-    -fx-text-fill: #69766E;
+    -fx-text-fill: -atelier-muted;
 }
 
-.admin-page .users-card {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #E4E0D4;
-    -fx-border-radius: 10px;
-    -fx-padding: 22px;
-}
+
 
 .admin-page .section-title {
     -fx-font-family: "Fraunces";
     -fx-font-size: 20px;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
 }
 
 .admin-page .user-count {
     -fx-font-size: 12px;
-    -fx-text-fill: #6F746D;
+    -fx-text-fill: -atelier-muted;
 }
 
 .admin-page .primary-button {
-    -fx-background-color: #183D35;
+    -fx-background-color: -atelier-forest;
     -fx-text-fill: white;
     -fx-font-family: "Work Sans";
     -fx-font-size: 13px;
@@ -266,120 +83,53 @@
     -fx-background-color: #28594D;
 }
 
-/* Table */
-
-.admin-page .table-view {
-    -fx-background-color: white;
-    -fx-border-color: #E4E0D4;
-    -fx-background-radius: 5px;
-    -fx-border-radius: 5px;
-}
-
-.admin-page .table-view .column-header-background,
-.admin-page .table-view .column-header {
-    -fx-background-color: #F6F3EC;
-}
-
-.admin-page .table-view .column-header {
-    -fx-border-color: transparent #E4E0D4 #E4E0D4 transparent;
-    -fx-size: 42px;
-}
-
-.admin-page .table-view .column-header .label {
-    -fx-text-fill: #183D35;
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-}
-
-.admin-page .table-cell {
-    -fx-text-fill: #3A4741;
-    -fx-font-family: "Work Sans";
-    -fx-font-size: 12px;
-    -fx-padding: 12px;
-}
-
-.admin-page .table-row-cell {
-    -fx-background-color: white;
-}
-
-.admin-page .table-row-cell:odd {
-    -fx-background-color: #FCFBF8;
-}
-
-.admin-page .table-row-cell:selected {
-    -fx-background-color: #DCE6DF;
-}
-
-.admin-page .table-row-cell:selected .table-cell {
-    -fx-text-fill: #183D35;
-}
-
-
 /* =========================================
    ADD USER DIALOG
    ========================================= */
 
 .add-user-dialog {
-    -fx-background-color: #F6F3EC;
+    -fx-background-color: -atelier-sheet;
+    -fx-border-width: 4 0 0 0;
+    -fx-border-color: -atelier-forest;
     -fx-font-family: "Work Sans";
 }
-
-.add-user-dialog .dialog-title {
+.add-user-dialog .label { -fx-font-size: 13px; -fx-text-fill: -atelier-ink; }
+.add-user-dialog .label.eyebrow { -fx-font-size: 12px; -fx-text-fill: #825721; }
+.add-user-dialog .label.dialog-title, .add-user-dialog .label.section-title {
     -fx-font-family: "Fraunces";
-    -fx-font-size: 26px;
-    -fx-text-fill: #183D35;
+    -fx-font-size: 27px;
+    -fx-text-fill: -atelier-forest;
 }
-
-.add-user-dialog .dialog-description {
-    -fx-font-size: 13px;
-    -fx-text-fill: #69766E;
-}
-
-.add-user-dialog .label {
-    -fx-font-size: 12px;
-    -fx-text-fill: #3A4741;
-}
-
-.add-user-dialog .label.eyebrow {
-    -fx-font-size: 11px;
-    -fx-text-fill: #987246;
-}
-
-.add-user-dialog .label.dialog-title {
-    -fx-font-family: "Fraunces";
-    -fx-font-size: 26px;
-    -fx-text-fill: #183D35;
-}
-
-.add-user-dialog .text-field,
-.add-user-dialog .password-field,
-.add-user-dialog .combo-box {
+.add-user-dialog .label.section-title { -fx-font-size: 18px; }
+.add-user-dialog .label.dialog-description { -fx-text-fill: -atelier-muted; }
+.add-user-dialog .text-field, .add-user-dialog .combo-box, .add-user-dialog .date-picker {
     -fx-background-color: white;
-    -fx-border-color: #E4E0D4;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-padding: 10px;
-    -fx-font-size: 13px;
+    -fx-border-color: -atelier-rule;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 9 10;
+    -fx-font-size: 14px;
 }
-
+.add-user-dialog .combo-box, .add-user-dialog .date-picker { -fx-padding: 3; }
+.add-user-dialog .date-picker .text-field { -fx-border-color: transparent; -fx-padding: 5; }
+.add-user-dialog .secondary-button:hover { -fx-background-color: -atelier-sage; }
 .add-user-dialog .secondary-button {
     -fx-background-color: transparent;
-    -fx-text-fill: #183D35;
+    -fx-text-fill: -atelier-forest;
     -fx-border-color: #C8CEC5;
     -fx-border-radius: 5px;
     -fx-padding: 11px 18px;
     -fx-cursor: hand;
 }
 
-.add-user-dialog .form-message {
+.add-user-dialog .label.form-message {
     -fx-font-size: 12px;
     -fx-text-fill: #B04444;
 }
 
 /* Create Account Button */
 .add-user-dialog .primary-button {
-    -fx-background-color: #183D35;
+    -fx-background-color: -atelier-forest;
     -fx-text-fill: white;
     -fx-font-family: "Work Sans";
     -fx-font-size: 13px;
@@ -416,8 +166,8 @@
 }
 
 .admin-page .activate-button {
-    -fx-background-color: #DCE6DF;
-    -fx-text-fill: #183D35;
+    -fx-background-color: -atelier-sage;
+    -fx-text-fill: -atelier-forest;
     -fx-font-family: "Work Sans";
     -fx-font-size: 11px;
     -fx-padding: 8px 12px;
@@ -431,7 +181,7 @@
 
 .admin-page .edit-button {
     -fx-background-color: #E8E4D8;
-    -fx-text-fill: #252E3A;
+    -fx-text-fill: -atelier-ink;
     -fx-font-family: "Work Sans";
     -fx-font-size: 11px;
     -fx-padding: 8px 12px;

@@ -1,5 +1,9 @@
 package ma.ensam.gestioncentre.controller;
 
+import ma.ensam.gestioncentre.ui.UiJob;
+import ma.ensam.gestioncentre.ui.AtelierMotion;
+import ma.ensam.gestioncentre.ui.AtelierIcon;
+import ma.ensam.gestioncentre.ui.AtelierAlert;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -17,7 +21,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -30,13 +33,9 @@ import ma.ensam.gestioncentre.model.User;
 import ma.ensam.gestioncentre.service.CoursService;
 import ma.ensam.gestioncentre.service.EnseignantService;
 import ma.ensam.gestioncentre.service.MatiereService;
-import ma.ensam.gestioncentre.util.CustomDialog;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 public class CoursController {
@@ -113,8 +112,8 @@ public class CoursController {
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
 
-            private final Button editButton = new Button("Modifier");
-            private final Button deleteButton = new Button("Supprimer");
+            private final Button editButton = AtelierIcon.action("edit", "Modifier");
+            private final Button deleteButton = AtelierIcon.action("trash", "Supprimer");
 
             {
                 editButton.getStyleClass().add("edit-button");
@@ -148,52 +147,30 @@ public class CoursController {
 
     // Remplit les deux filtres à partir de la base
     private void refreshFilters() {
-
-        try {
-            List<Matiere> matieres = new ArrayList<>();
-            matieres.add(ALL_MATIERES);
-            matieres.addAll(matiereService.findAll());
-            matiereFilter.setItems(FXCollections.observableArrayList(matieres));
+        new UiJob().read(matiereFilter, matiereService::findAll, rows -> {
+            matiereFilter.getItems().setAll(ALL_MATIERES);
+            matiereFilter.getItems().addAll(rows);
             matiereFilter.setValue(ALL_MATIERES);
-
-            List<Enseignant> enseignants = new ArrayList<>();
-            enseignants.add(ALL_ENSEIGNANTS);
-            enseignants.addAll(enseignantService.findAll());
-            enseignantFilter.setItems(FXCollections.observableArrayList(enseignants));
+        }, error -> matiereFilter.setPromptText("Matières indisponibles"));
+        new UiJob().read(enseignantFilter, enseignantService::findAll, rows -> {
+            enseignantFilter.getItems().setAll(ALL_ENSEIGNANTS);
+            enseignantFilter.getItems().addAll(rows);
             enseignantFilter.setValue(ALL_ENSEIGNANTS);
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            matiereFilter.setItems(FXCollections.observableArrayList(ALL_MATIERES));
-            matiereFilter.setValue(ALL_MATIERES);
-            enseignantFilter.setItems(FXCollections.observableArrayList(ALL_ENSEIGNANTS));
-            enseignantFilter.setValue(ALL_ENSEIGNANTS);
-        }
+        }, error -> enseignantFilter.setPromptText("Enseignants indisponibles"));
     }
 
+    private final UiJob results = new UiJob();
+
     private void loadCours() {
-
-        try {
-            Matiere matiere = matiereFilter.getValue();
-            Enseignant enseignant = enseignantFilter.getValue();
-
-            int matiereId = matiere == null ? 0 : matiere.getId();
-            int enseignantId = enseignant == null ? 0 : enseignant.getId();
-
-            List<Cours> cours = coursService.search(
-                    searchField.getText(),
-                    matiereId,
-                    enseignantId
-            );
-
-            coursTable.setItems(FXCollections.observableArrayList(cours));
-
-            coursCountLabel.setText(cours.size() + " cours");
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            coursCountLabel.setText("Erreur lors du chargement des cours");
-        }
+        String term = searchField.getText();
+        int matiereId = matiereFilter.getValue() == null ? 0 : matiereFilter.getValue().getId();
+        int enseignantId = enseignantFilter.getValue() == null ? 0 : enseignantFilter.getValue().getId();
+        coursCountLabel.setText("Chargement…");
+        results.submit(coursTable, !term.isEmpty(), () -> coursService.search(term, matiereId, enseignantId), rows -> {
+            coursTable.setItems(FXCollections.observableArrayList(rows));
+            coursTable.sort();
+            coursCountLabel.setText(rows.size() + " cours");
+        }, error -> coursCountLabel.setText("Chargement impossible"));
     }
 
     @FXML
@@ -203,44 +180,12 @@ public class CoursController {
 
     @FXML
     private void handleOpenMatieres() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/matieres-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            MatiereController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des matières.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("matieres-view");
     }
 
     @FXML
     private void handleOpenEnseignants() {
-        try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/fxml/enseignants-view.fxml")
-            );
-
-            Parent page = loader.load();
-
-            EnseignantController controller = loader.getController();
-            controller.setCurrentUser(currentUser);
-
-            Pane holder = (Pane) pageRoot.getParent();
-            holder.getChildren().setAll(page);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Impossible d'ouvrir la page des enseignants.");
-        }
+        ((MainViewController) pageRoot.getProperties().get("router")).open("enseignants-view");
     }
 
     // cours == null : ajout ; sinon : modification
@@ -268,7 +213,7 @@ public class CoursController {
 
             dialog.setScene(scene);
             dialog.setResizable(false);
-            dialog.showAndWait();
+            AtelierMotion.showForm(dialog);
 
             loadCours();
 
@@ -282,7 +227,7 @@ public class CoursController {
 
         Window owner = coursTable.getScene().getWindow();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirm = new AtelierAlert(Alert.AlertType.CONFIRMATION);
         confirm.initOwner(owner);
         confirm.setTitle("Supprimer un cours");
         confirm.setHeaderText(null);
@@ -296,23 +241,13 @@ public class CoursController {
             return;
         }
 
-        try {
-            coursService.deleteCours(currentUser, cours.getId());
-
+        UiJob.change(pageRoot, () -> coursService.deleteCours(currentUser, cours.getId()), () -> {
             loadCours();
-
-        } catch (IllegalArgumentException e) {
-
-            CustomDialog.showInfo(owner, "Action impossible", e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de supprimer le cours.");
-        }
+        });
     }
 
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new AtelierAlert(Alert.AlertType.ERROR);
         alert.setTitle("Gestion des cours");
         alert.setHeaderText(null);
         alert.setContentText(message);
