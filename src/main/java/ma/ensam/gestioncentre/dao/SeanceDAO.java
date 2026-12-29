@@ -143,6 +143,19 @@ public class SeanceDAO {
         return lireEntier("SELECT jour_semaine FROM creneau WHERE id = ?", creneauId);
     }
 
+    public List<Integer> findCreneauIdsByCours(int coursId) throws SQLException {
+        String sql = "SELECT id FROM creneau WHERE cours_id = ? ORDER BY id";
+        List<Integer> ids = new ArrayList<>();
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, coursId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) ids.add(rs.getInt(1));
+            }
+        }
+        return ids;
+    }
+
     
 
     public boolean existsConflict(int creneauId, LocalDate dateSeance, Integer excludeSeanceId) throws SQLException {

@@ -6,13 +6,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
-
-import ma.ensam.gestioncentre.model.AlerteAbsence;
-import ma.ensam.gestioncentre.model.CoursOption;
-import ma.ensam.gestioncentre.model.LignePresence;
-import ma.ensam.gestioncentre.model.Seance;
-import ma.ensam.gestioncentre.model.StatutPresence;
-import ma.ensam.gestioncentre.model.User;
+import ma.ensam.gestioncentre.dao.SeanceDAO.Slot;
+import ma.ensam.gestioncentre.model.*;
 import ma.ensam.gestioncentre.service.InscriptionService;
 import ma.ensam.gestioncentre.service.PresenceService;
 import ma.ensam.gestioncentre.ui.AtelierAlert;
@@ -37,20 +32,8 @@ public class PresenceController {
     @FXML private Label countLabel, breakdown, rate, details, empty, feedback;
     @FXML private ProgressIndicator spinner;
     @FXML private TableView<LignePresence> presenceTable;
-    @FXML private TableColumn<LignePresence, String> nomColumn;
-    @FXML private TableColumn<LignePresence, String> prenomColumn;
-    @FXML private TableColumn<LignePresence, Void> statutColumn;
-    @FXML private TableColumn<LignePresence, Void> alerteColumn;
-
-    private final InscriptionService inscriptionService = new InscriptionService();
-    private final PresenceService presenceService = new PresenceService();
-
-    // Statuts choisis à l'écran (eleveId -> statut), envoyés au service par « Enregistrer »
-    private final Map<Integer, StatutPresence> saisies = new HashMap<>();
-    // eleveId -> nombre d'absences non excusées, pour les élèves en alerte dans le cours choisi
-    private final Map<Integer, Integer> alertes = new HashMap<>();
-
-    private User currentUser;
+    @FXML private TableColumn<LignePresence, String> nomColumn, prenomColumn, alerteColumn;
+    @FXML private TableColumn<LignePresence, LignePresence> statutColumn;
 
     private final InscriptionService inscriptions = new InscriptionService();
     private final PresenceService service = new PresenceService();
@@ -187,25 +170,13 @@ public class PresenceController {
         }, failure("Feuille indisponible.", () -> loadSheet(message)));
     }
 
-                int eleveId = getTableView().getItems().get(getIndex()).eleve().getId();
-
-                ToggleGroup group = new ToggleGroup();
-                HBox box = new HBox(5);
-                box.setAlignment(Pos.CENTER_LEFT);
-
-                for (StatutPresence statut : StatutPresence.values()) {
-                    ToggleButton button = new ToggleButton(statut.getLibelle());
-                    button.getStyleClass().addAll("statut-toggle", statut.name().toLowerCase());
-                    button.setToggleGroup(group);
-                    button.setSelected(saisies.get(eleveId) == statut);
-
-                    button.setOnAction(event -> {
-                        if (button.isSelected()) {
-                            saisies.put(eleveId, statut);
-                        } else {
-                            saisies.remove(eleveId);
-                        }
-                    });
+    private void start(String text, boolean write) {
+        writing = write;
+        busy = true;
+        retry.setVisible(false);
+        note(text, false);
+        update();
+    }
 
     private void finish(String placeholder, String message) {
         writing = busy = false;
@@ -239,116 +210,51 @@ public class PresenceController {
         return seanceFilter.getValue() != null && seanceFilter.getValue().day().isAfter(LocalDate.now());
     }
 
-                if (empty || getIndex() >= getTableView().getItems().size()) {
-                    setGraphic(null);
-                    return;
-                }
-
-                Integer absences = alertes.get(getTableView().getItems().get(getIndex()).eleve().getId());
-
-                if (absences == null) {
-                    setGraphic(null);
-                } else {
-                    Label label = new Label(absences + " absences");
-                    label.getStyleClass().add("alerte-label");
-                    setGraphic(label);
-                }
-            }
-        });
-    }
-
-    private void loadCours() {
-        try {
-            List<CoursOption> cours = inscriptionService.listerCoursAccessibles(currentUser);
-            coursFilter.setItems(FXCollections.observableArrayList(cours));
-
-            if (cours.isEmpty()) {
-                loadSeances();
-            } else {
-                coursFilter.setValue(cours.get(0));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de charger les cours.");
-        }
-    }
-
-    private void loadSeances() {
-
-        CoursOption cours = coursFilter.getValue();
-
-        // Vide la séance choisie (déclenche loadFeuille, qui vide le tableau)
-        seanceFilter.setValue(null);
-
-        if (cours == null) {
-            seanceFilter.setItems(FXCollections.observableArrayList());
+    private void update() {
+        int size = presenceTable.getItems().size();
+        boolean dirty = !marks.equals(saved);
+        spinner.setVisible(busy);
+        coursFilter.setDisable(busy);
+        seanceFilter.setDisable(busy || seanceFilter.getItems().isEmpty());
+        generateToggle.setDisable(busy || coursFilter.getValue() == null);
+        generationBar.setDisable(busy || dirty || coursFilter.getValue() == null);
+        attendanceActions.setVisible(size > 0);
+        attendanceActions.setManaged(size > 0);
+        attendanceActions.setDisable(busy || future() || size == 0);
+        presenceTable.setPrefHeight(size == 0 ? 180 : 410);
+        presenceTable.setDisable(busy);
+        reset.setDisable(!dirty);
+        save.setDisable(!dirty);
+        countLabel.setText(size == 0 ? "Feuille de présence" : size + (size == 1 ? " inscrit" : " inscrits"));
+        if (size == 0) {
+            breakdown.setText("");
+            rate.setText("");
             return;
         }
-
-        try {
-            List<Seance> seances = presenceService.listerSeances(currentUser, cours.id());
-            seanceFilter.setItems(FXCollections.observableArrayList(seances));
-
-            loadAlertes(cours.id());
-
-            if (seances.isEmpty()) {
-                loadFeuille();
-            } else {
-                seanceFilter.setValue(seanceParDefaut(seances));
-            }
-
-        } catch (IllegalArgumentException e) {
-            CustomDialog.showInfo(owner(), "Action impossible", e.getMessage());
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showError("Impossible de charger les séances.");
-        }
+        var totals = new EnumMap<StatutPresence, Integer>(StatutPresence.class);
+        marks.values().forEach(s -> totals.merge(s, 1, Integer::sum));
+        int p = totals.getOrDefault(StatutPresence.PRESENT, 0);
+        int a = totals.getOrDefault(StatutPresence.ABSENT, 0);
+        int r = totals.getOrDefault(StatutPresence.RETARD, 0);
+        int x = totals.getOrDefault(StatutPresence.EXCUSE, 0);
+        breakdown.setText("Présents  " + p + "     Absents  " + a + "     Retards  " + r + "     Excusés  " + x);
+        rate.setText(p + a + r == 0 ? "Non calculé" : Math.round(100.0 * (p + r) / (p + a + r)) + " %");
+        String state = future() ? "Séance à venir · Consultation uniquement"
+                : (dirty ? "Modifications non enregistrées   ·   " : "") + marks.size() + " / " + size + " statuts saisis";
+        if (!busy && feedback.getText().isEmpty()) note(state, false);
     }
 
-    // Dernière séance déjà passée (ou aujourd'hui) ; sinon la première à venir
-    private Seance seanceParDefaut(List<Seance> seances) {
-        Seance choisie = seances.get(0);
-        for (Seance seance : seances) {
-            if (!seance.getDate().isAfter(LocalDate.now())) {
-                choisie = seance;
-            }
-        }
-        return choisie;
+    public boolean canLeave() {
+        if (writing) return false;
+        if (marks.equals(saved)) return true;
+        var discard = new ButtonType("Abandonner", ButtonBar.ButtonData.NO);
+        var keep = new ButtonType("Continuer la saisie", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var dialog = new AtelierAlert(Alert.AlertType.CONFIRMATION,
+                "Les modifications de cette feuille ne sont pas enregistrées.", keep, discard);
+        dialog.setTitle("Feuille de présence");
+        dialog.setHeaderText("Abandonner les modifications ?");
+        return dialog.showAndWait().orElse(keep) == discard;
     }
-
-    private void loadAlertes(int coursId) throws SQLException {
-        alertes.clear();
-        for (AlerteAbsence alerte : presenceService.alertes()) {
-            if (alerte.coursId() == coursId) {
-                alertes.put(alerte.eleveId(), alerte.nbAbsences());
-            }
-        }
-    }
-
-    private void loadFeuille() {
-
-        Seance seance = seanceFilter.getValue();
-        saisies.clear();
-
-        if (seance == null) {
-            presenceTable.setItems(FXCollections.observableArrayList());
-            countLabel.setText("0 élève");
-            return;
-        }
-
-        try {
-            List<LignePresence> lignes = presenceService.listerFeuille(currentUser, seance.getId());
-
-            for (LignePresence ligne : lignes) {
-                if (ligne.statut() != null) {
-                    saisies.put(ligne.eleve().getId(), ligne.statut());
-                }
-            }
-
-            presenceTable.setItems(FXCollections.observableArrayList(lignes));
-
-            int count = lignes.size();
-            countLabel.setText(count + (count <= 1 ? " élève" : " élèves"));
 
     private void changed() {
         feedback.setText("");
@@ -364,11 +270,10 @@ public class PresenceController {
     @FXML private void handleToutPresent() { markAll(StatutPresence.PRESENT); }
     @FXML private void handleToutAbsent() { markAll(StatutPresence.ABSENT); }
 
-    @FXML
-    private void handleToutPresent() {
-        for (LignePresence ligne : presenceTable.getItems()) {
-            saisies.put(ligne.eleve().getId(), StatutPresence.PRESENT);
-        }
+    @FXML private void handleReset() {
+        if (!canLeave()) return;
+        marks.clear();
+        marks.putAll(saved);
         presenceTable.refresh();
         changed();
     }

@@ -19,40 +19,14 @@
       styleClass="admin-page, presence-page">
 
 
-                <Label text="Pointez les présences de chaque séance et repérez les absences répétées."
-                       styleClass="welcome-description"/>
-            </VBox>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <Button text="Tout marquer présent"
-                    onAction="#handleToutPresent"
-                    styleClass="outline-button"/>
-
-            <Button text="Enregistrer"
-                    onAction="#handleEnregistrer"
-                    styleClass="primary-button"/>
-        </HBox>
-    </VBox>
-
-    <!-- Attendance sheet -->
-    <VBox spacing="15" styleClass="users-card">
-
-        <HBox alignment="CENTER_LEFT">
-            <Label text="Feuille de présence"
-                   styleClass="section-title"/>
-
-            <Region HBox.hgrow="ALWAYS"/>
-
-            <Label fx:id="countLabel"
-                   text="0 élève"
-                   styleClass="user-count"/>
-        </HBox>
-
-        <!-- Course and session selection -->
-        <HBox spacing="15" alignment="BOTTOM_LEFT" styleClass="filter-bar">
-
-            <VBox spacing="5">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Présences" styleClass="welcome-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="generateToggle" text="Planifier des séances" onAction="#toggleGeneration" styleClass="outline-button"/>
+    </HBox>
+    <VBox spacing="10" styleClass="users-card" VBox.vgrow="ALWAYS">
+        <HBox spacing="16" alignment="BOTTOM_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
                 <Label text="Cours" styleClass="filter-label"/>
                 <ComboBox fx:id="coursFilter" maxWidth="Infinity" prefWidth="255" styleClass="filter-combo"/>
             </VBox>

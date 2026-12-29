@@ -133,6 +133,18 @@ public class InscriptionDAO {
         }
     }
 
+    public Integer findEnseignantIdDuCours(int coursId) throws SQLException {
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT enseignant_id FROM cours WHERE id = ?")) {
+            ps.setInt(1, coursId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                int value = rs.getInt(1);
+                return rs.wasNull() ? null : value;
+            }
+        }
+    }
+
 
     
 
