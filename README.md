@@ -12,6 +12,17 @@ The application interface is in French. This README documents the current applic
 
 To refresh the executable after source changes, run `mvn -Pwindows "-Djavafx.platform=win" clean package` from the repository root.
 
+## Linux x86-64
+
+Install 64-bit Java 21 or newer and GTK 3, then [prepare MySQL](#1-create-the-database). Download [GestionCentre-linux](./GestionCentre-linux) and save [.env.example](./.env.example) as `.env` beside it. Set your database credentials and run these commands in the download folder.
+
+```bash
+chmod +x GestionCentre-linux
+./GestionCentre-linux
+```
+
+JavaFX is included. To rebuild from source with Maven, run `./build-linux.sh` from the repository root.
+
 ## Contents
 
 - [Features](#features)
