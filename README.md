@@ -4,6 +4,14 @@ Desktop application for managing a tutoring and academic support centre. The int
 
 The application interface is in French. This README documents the current application, its setup, database, modules, roles, and development workflow.
 
+## Windows x64
+
+1. Install 64-bit Java 21 or newer and [prepare the MySQL database](#1-create-the-database).
+2. Download [GestionCentre.exe](./GestionCentre.exe) and save [.env.example](./.env.example) as `.env` in the same folder. Fill in the database URL, username and password. Keep this file private.
+3. Double-click `GestionCentre.exe`. JavaFX is included. Maven is only needed to rebuild the executable.
+
+To refresh the executable after source changes, run `mvn -Pwindows "-Djavafx.platform=win" clean package` from the repository root.
+
 ## Contents
 
 - [Features](#features)
